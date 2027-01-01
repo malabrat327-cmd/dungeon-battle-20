@@ -251,6 +251,7 @@
     align-items: center; justify-content: center; position: relative;
     overflow: hidden; touch-action: none; box-shadow: 0 4px 0 #18063d;
   }
+  .skill-btn canvas.btn-icon { width: 34px; height: 34px; display: block; pointer-events: none; }
   .skill-btn.big {
     width: 64px; height: 64px; font-size: 28px; border-color: #fff3a1;
     background: linear-gradient(180deg, #ffe35c 0%, #ff7b00 100%);
@@ -374,8 +375,8 @@
   </div>
 
   <div class="skills-pad">
-    <button class="skill-btn" id="btnPot">🧪<span class="badge" id="potCount">1</span></button>
-    <button class="skill-btn" id="btnSkill2">❄️<span class="badge" id="freezeCount">1</span><div class="cd-overlay" id="cd2"></div></button>
+    <button class="skill-btn" id="btnPot"><canvas class="btn-icon" id="potIcon"></canvas><span class="badge" id="potCount">1</span></button>
+    <button class="skill-btn" id="btnSkill2"><canvas class="btn-icon" id="freezeIcon"></canvas><span class="badge" id="freezeCount">1</span><div class="cd-overlay" id="cd2"></div></button>
     <button class="skill-btn big" id="btnSkill1">🔥</button>
   </div>
 </div>
@@ -457,7 +458,7 @@ const BOT_NAMES = [
   'Пепел', 'Оникс', 'Шторм', 'Кобра', 'Вектор', 'Дрейк', 'Сталкер', 'Лютый', 'Рекс', 'Нокс'
 ];
 
-let save = JSON.parse(localStorage.getItem('dungeon_arena_save_v5')) || {
+let save = JSON.parse(localStorage.getItem('dungeon_arena_save_v6')) || {
   gold: 300,
   selected: 'archer',
   winners: [],
@@ -471,7 +472,7 @@ let save = JSON.parse(localStorage.getItem('dungeon_arena_save_v5')) || {
 };
 let upgradeTarget = save.selected;
 
-function saveGame() { localStorage.setItem('dungeon_arena_save_v5', JSON.stringify(save)); }
+function saveGame() { localStorage.setItem('dungeon_arena_save_v6', JSON.stringify(save)); }
 
 function getHeroStats(id) {
   const def = HERO_DEFS.find(h => h.id === id);
@@ -486,7 +487,7 @@ function getHeroStats(id) {
   };
 }
 
-// === 2. ПЕРСОНАЖИ В СТИЛЕ 2-Й КАРТИНКИ (ШАХТЁР/ГЕРОЙ, БЕЗ РОГА У ЛУЧНИКА) ===
+// === 2. ПЕРСОНАЖИ И ИКОНКИ КОЛБЫ / СНЕЖИНКИ ===
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const mini = document.getElementById('minimap');
@@ -501,6 +502,93 @@ function setupHiDPICanvas(c, cssW, cssH) {
   return context;
 }
 
+function drawGreenFlask(c, size = 28) {
+  c.save();
+  c.rotate(-0.68);
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+
+  const w = size * 0.44;
+  const h = size * 1.05;
+
+  c.fillStyle = 'rgba(220, 245, 255, 0.25)';
+  c.strokeStyle = '#180a36';
+  c.lineWidth = Math.max(2, size * 0.085);
+  c.beginPath();
+  c.roundRect(-w / 2, -h / 2, w, h, w * 0.48);
+  c.fill();
+  c.stroke();
+
+  const liqGrad = c.createLinearGradient(0, -h * 0.1, 0, h * 0.48);
+  liqGrad.addColorStop(0, '#7dff6b');
+  liqGrad.addColorStop(0.55, '#1fd96c');
+  liqGrad.addColorStop(1, '#0b7a43');
+  c.fillStyle = liqGrad;
+  c.beginPath();
+  c.roundRect(-w * 0.36, -h * 0.08, w * 0.72, h * 0.52, w * 0.34);
+  c.fill();
+
+  c.fillStyle = '#d49a5a';
+  c.beginPath();
+  c.roundRect(-w * 0.38, -h * 0.62, w * 0.76, h * 0.2, 2);
+  c.fill();
+  c.stroke();
+
+  c.fillStyle = 'rgba(255, 255, 255, 0.75)';
+  c.beginPath();
+  c.roundRect(-w * 0.22, -h * 0.34, w * 0.16, h * 0.55, 2);
+  c.fill();
+
+  c.restore();
+}
+
+function drawSnowflakeIcon(c, radius = 12) {
+  c.save();
+  c.strokeStyle = '#180a36';
+  c.lineWidth = Math.max(3.6, radius * 0.38);
+  c.lineCap = 'round';
+
+  for (let i = 0; i < 3; i++) {
+    c.save();
+    c.rotate((Math.PI / 3) * i);
+    c.beginPath();
+    c.moveTo(0, -radius); c.lineTo(0, radius);
+    c.moveTo(0, -radius * 0.58); c.lineTo(-radius * 0.34, -radius * 0.3);
+    c.moveTo(0, -radius * 0.58); c.lineTo(radius * 0.34, -radius * 0.3);
+    c.moveTo(0, radius * 0.58); c.lineTo(-radius * 0.34, radius * 0.3);
+    c.moveTo(0, radius * 0.58); c.lineTo(radius * 0.34, radius * 0.3);
+    c.stroke();
+    c.restore();
+  }
+
+  c.strokeStyle = '#e3f8ff';
+  c.lineWidth = Math.max(1.8, radius * 0.19);
+  for (let i = 0; i < 3; i++) {
+    c.save();
+    c.rotate((Math.PI / 3) * i);
+    c.beginPath();
+    c.moveTo(0, -radius); c.lineTo(0, radius);
+    c.moveTo(0, -radius * 0.58); c.lineTo(-radius * 0.34, -radius * 0.3);
+    c.moveTo(0, -radius * 0.58); c.lineTo(radius * 0.34, -radius * 0.3);
+    c.moveTo(0, radius * 0.58); c.lineTo(-radius * 0.34, radius * 0.3);
+    c.moveTo(0, radius * 0.58); c.lineTo(radius * 0.34, radius * 0.3);
+    c.stroke();
+    c.restore();
+  }
+
+  c.restore();
+}
+
+(function renderHudIcons() {
+  const pCtx = setupHiDPICanvas(document.getElementById('potIcon'), 34, 34);
+  pCtx.translate(17, 17);
+  drawGreenFlask(pCtx, 27);
+
+  const fCtx = setupHiDPICanvas(document.getElementById('freezeIcon'), 34, 34);
+  fCtx.translate(17, 17);
+  drawSnowflakeIcon(fCtx, 11.5);
+})();
+
 function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   const bob = e.moving ? Math.sin(e.walkPhase || 0) * 2.2 : 0;
   const leg = e.moving ? Math.sin(e.walkPhase || 0) * 4.5 : 0;
@@ -509,43 +597,36 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   c.save(); c.translate(sx, sy); c.scale(scale, scale);
   c.lineJoin = 'round'; c.lineCap = 'round';
 
-  // Тень
   c.fillStyle = 'rgba(0,0,0,0.45)';
   c.beginPath(); c.ellipse(0, 20, 17, 6.2, 0, 0, Math.PI * 2); c.fill();
 
-  // Плотные ботинки с манжетами (как на 2-й картинке)
   const bootGrad = c.createLinearGradient(0, 10, 0, 21);
   bootGrad.addColorStop(0, '#7c4824'); bootGrad.addColorStop(1, '#3d1e0c');
   c.fillStyle = bootGrad; c.strokeStyle = outline; c.lineWidth = 2.3;
   c.beginPath(); c.roundRect(-12, 11 + leg * 0.4, 10, 9.5, 4); c.fill(); c.stroke();
   c.beginPath(); c.roundRect(2, 11 - leg * 0.4, 10, 9.5, 4); c.fill(); c.stroke();
 
-  // Комбинезон / штаны
   const overallsGrad = c.createLinearGradient(-13, 2, 13, 15);
   overallsGrad.addColorStop(0, e.slow > 0 ? '#5bc0eb' : '#4a8fe7');
   overallsGrad.addColorStop(1, '#234a94');
   c.fillStyle = overallsGrad;
   c.beginPath(); c.roundRect(-12.5, 1 + bob, 25, 14, 6); c.fill(); c.stroke();
 
-  // Рубашка / торс
   const shirtGrad = c.createLinearGradient(-14, -9, 14, 8);
   shirtGrad.addColorStop(0, e.armor); shirtGrad.addColorStop(1, e.armorDark || '#2b124d');
   c.fillStyle = shirtGrad;
   c.beginPath(); c.roundRect(-14, -8.5 + bob, 28, 16, 7); c.fill(); c.stroke();
 
-  // Лямки комбинезона
   c.fillStyle = '#4a8fe7';
   c.fillRect(-10, -5 + bob, 5, 11); c.strokeRect(-10, -5 + bob, 5, 11);
   c.fillRect(5, -5 + bob, 5, 11); c.strokeRect(5, -5 + bob, 5, 11);
   c.fillStyle = '#ffd43b';
   c.beginPath(); c.arc(-7.5, 3 + bob, 2.1, 0, Math.PI * 2); c.arc(7.5, 3 + bob, 2.1, 0, Math.PI * 2); c.fill();
 
-  // Руки
   c.fillStyle = e.heroId === 'necro' ? '#cfc4e8' : '#f4bfa0';
   c.beginPath(); c.arc(-15, 2 + bob, 5.2, 0, Math.PI * 2); c.fill(); c.stroke();
   c.beginPath(); c.arc(14, 3 + bob, 5.2, 0, Math.PI * 2); c.fill(); c.stroke();
 
-  // Голова + борода/усы в стиле шахтёра
   const faceCol = e.heroId === 'necro' ? '#dcd3f0' : '#f7c8ab';
   c.fillStyle = faceCol;
   c.beginPath(); c.arc(0, -14.5 + bob, 11.2, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -556,13 +637,9 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   c.fillStyle = '#fff';
   c.beginPath(); c.arc(-4.8 + lookX, -16.2 + bob, 0.9, 0, Math.PI * 2); c.arc(3.6 + lookX, -16.2 + bob, 0.9, 0, Math.PI * 2); c.fill();
 
-  // Борода / усы
   c.fillStyle = e.heroId === 'paladin' ? '#c9973b' : '#5e3a24';
-  c.beginPath();
-  c.arc(0, -9.5 + bob, 7.6, 0, Math.PI);
-  c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.arc(0, -9.5 + bob, 7.6, 0, Math.PI); c.closePath(); c.fill(); c.stroke();
 
-  // Головной убор (у лучника капюшон БЕЗ жёлтого рога)
   const hatGrad = c.createLinearGradient(-13, -31, 13, -17);
   hatGrad.addColorStop(0, '#fff4a3'); hatGrad.addColorStop(0.28, e.hat); hatGrad.addColorStop(1, '#26144d');
   c.fillStyle = hatGrad;
@@ -571,7 +648,6 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   c.lineTo(15, -16.5 + bob); c.lineTo(-15, -16.5 + bob);
   c.closePath(); c.fill(); c.stroke();
 
-  // Оружие / инструмент
   c.save(); c.translate(6, 2 + bob); c.rotate(e.aimAngle || 0);
   const swing = e.atkAnim > 0 ? Math.sin(e.atkAnim * 20) * 0.78 : 0;
   c.rotate(swing); c.strokeStyle = outline; c.lineWidth = 2.3;
@@ -1106,11 +1182,14 @@ function draw() {
 
   pickups.forEach(pk => {
     const sx = pk.x - camX, sy = pk.y - camY;
-    const glow = 16 + Math.sin(pk.pulse) * 4;
-    ctx.fillStyle = pk.type === 'hp' ? 'rgba(52,224,138,0.28)' : 'rgba(76,201,240,0.28)';
-    ctx.beginPath(); ctx.arc(sx, sy, glow, 0, Math.PI * 2); ctx.fill();
-    ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(pk.type === 'hp' ? '❤️' : '❄️', sx, sy);
+    const glow = 18 + Math.sin(pk.pulse) * 4;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.fillStyle = pk.type === 'hp' ? 'rgba(52, 224, 138, 0.26)' : 'rgba(130, 220, 255, 0.26)';
+    ctx.beginPath(); ctx.arc(0, 0, glow, 0, Math.PI * 2); ctx.fill();
+    if (pk.type === 'hp') drawGreenFlask(ctx, 28);
+    else drawSnowflakeIcon(ctx, 11.5);
+    ctx.restore();
   });
 
   const renderList = [];
