@@ -283,9 +283,6 @@
 </head>
 <body>
 
-<audio id="menuMusic" src="menu.mp3" loop preload="auto"></audio>
-<audio id="battleMusic" src="battle.mp3" loop preload="auto"></audio>
-
 <canvas id="game"></canvas>
 <canvas id="menuBg"></canvas>
 
@@ -294,7 +291,7 @@
   <div class="top-bar">
     <div class="pill-tag">50 бойцов</div>
     <div class="top-right">
-      <button class="btn-audio" id="btnMusic">🔊 MP3</button>
+      <button class="btn-audio" id="btnMusic">🔊 Музыка</button>
       <div class="gold-badge">💰 <span class="goldDisplay">0</span></div>
     </div>
   </div>
@@ -381,14 +378,27 @@
 </div>
 
 <script>
-// === 0. MP3 МУЗЫКА (МЕНЮ + БОЙ), SFX И ВИБРАЦИЯ ===
-const menuMusic = document.getElementById('menuMusic');
-const battleMusic = document.getElementById('battleMusic');
+// === 0. СИНТЕЗАТОР МУЗЫКИ (МЕНЮ + БОЙ), SFX И ВИБРАЦИЯ ===
 const btnMusic = document.getElementById('btnMusic');
 let musicEnabled = true;
 let audioCtx = null;
 let playing = false;
 let lastVibTime = 0;
+let bgmTimer = null;
+let bgmStep = 0;
+
+const MENU_MELODY = [
+  523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 659.25, 523.25,
+  493.88, 587.33, 783.99, 587.33, 523.25, 659.25, 523.25, 392.00
+];
+const BATTLE_MELODY = [
+  440.00, 523.25, 659.25, 523.25, 587.33, 698.46, 880.00, 698.46,
+  659.25, 587.33, 523.25, 659.25, 493.88, 587.33, 659.25, 440.00
+];
+const BATTLE_BASS = [
+  110.00, 0, 110.00, 0, 146.83, 0, 146.83, 0,
+  130.81, 0, 130.81, 0, 123.47, 0, 164.81, 0
+];
 
 function vibrateHit(pattern) {
   if (!navigator.vibrate) return;
@@ -398,28 +408,90 @@ function vibrateHit(pattern) {
   try { navigator.vibrate(pattern); } catch (_) {}
 }
 
-function syncMusic() {
-  if (!musicEnabled) {
-    menuMusic.pause(); battleMusic.pause();
-    btnMusic.textContent = '🔇 MP3';
-    return;
-  }
-  btnMusic.textContent = playing ? '⚔️ Бой' : '🔊 MP3';
-  const activeTrack = playing ? battleMusic : menuMusic;
-  const idleTrack = playing ? menuMusic : battleMusic;
-  idleTrack.pause();
-  activeTrack.volume = playing ? 0.38 : 0.45;
-  activeTrack.play().catch(() => {});
-}
-
-btnMusic.onclick = () => { musicEnabled = !musicEnabled; syncMusic(); };
-
-document.addEventListener('pointerdown', () => {
+function ensureAudio() {
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) audioCtx = new AC();
   }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+function playBgmNote(freq, dur, vol, type = 'triangle') {
+  if (!audioCtx || !freq) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(vol, now + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + dur + 0.02);
+}
+
+function stopBgmLoop() {
+  if (bgmTimer) {
+    clearInterval(bgmTimer);
+    bgmTimer = null;
+  }
+}
+
+function startBgmLoop() {
+  stopBgmLoop();
+  if (!musicEnabled || !audioCtx) return;
+  const tempoMs = playing ? 210 : 390;
+  bgmTimer = setInterval(() => {
+    if (!musicEnabled || !audioCtx || audioCtx.state !== 'running') return;
+    if (playing) {
+      const lead = BATTLE_MELODY[bgmStep % BATTLE_MELODY.length];
+      const bass = BATTLE_BASS[bgmStep % BATTLE_BASS.length];
+      playBgmNote(lead, 0.17, 0.032, 'square');
+      if (bass) playBgmNote(bass, 0.19, 0.045, 'triangle');
+    } else {
+      const bell = MENU_MELODY[bgmStep % MENU_MELODY.length];
+      playBgmNote(bell, 0.42, 0.036, 'sine');
+      if (bgmStep % 4 === 0) {
+        playBgmNote(bell * 0.5, 0.75, 0.028, 'triangle');
+      }
+    }
+    bgmStep++;
+  }, tempoMs);
+}
+
+function syncMusic() {
+  if (!musicEnabled) {
+    stopBgmLoop();
+    btnMusic.textContent = '🔇 Музыка';
+    return;
+  }
+  btnMusic.textContent = playing ? '⚔️ Бой' : '🔊 Музыка';
+  if (audioCtx && audioCtx.state === 'running') {
+    startBgmLoop();
+  }
+}
+
+btnMusic.onclick = () => {
+  musicEnabled = !musicEnabled;
+  ensureAudio();
+  if (audioCtx) {
+    audioCtx.resume().then(syncMusic).catch(syncMusic);
+  } else {
+    syncMusic();
+  }
+};
+
+document.addEventListener('pointerdown', () => {
+  ensureAudio();
+  if (audioCtx) {
+    audioCtx.resume().then(() => {
+      if (musicEnabled && !bgmTimer) startBgmLoop();
+    }).catch(() => {});
+  }
   syncMusic();
 }, { passive: true });
 
@@ -832,6 +904,7 @@ function renderUpgrade() {
 function openVictoryScreen(champion, playerWon) {
   playing = false;
   document.getElementById('hud').style.display = 'none';
+  bgmStep = 0;
   syncMusic();
 
   const place = playerWon ? 1 : Math.max(2, entities.filter(e => e.alive).length + 1);
@@ -936,7 +1009,8 @@ function spawnPickup(type) {
 }
 
 function startGame() {
-  playing = true; matchFinished = false; animClock = 0; screenShake = 0;
+  ensureAudio();
+  playing = true; matchFinished = false; animClock = 0; screenShake = 0; bgmStep = 0;
   syncMusic();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   menuBg.style.display = 'none';
@@ -1033,6 +1107,7 @@ function dealDamage(attacker, target, raw) {
 function exitToMenu() {
   playing = false;
   document.getElementById('hud').style.display = 'none';
+  bgmStep = 0;
   showScreen('homeScreen');
 }
 
