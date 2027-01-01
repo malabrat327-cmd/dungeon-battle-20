@@ -59,13 +59,13 @@
   }
   .game-subtitle { font-size: 13px; color: #c7bedb; letter-spacing: 0.6px; }
   .preview-box {
-    width: 148px; height: 158px; border-radius: 22px; margin-top: 8px;
+    width: 152px; height: 164px; border-radius: 22px; margin-top: 8px;
     background: radial-gradient(circle, rgba(255,200,0,0.16) 0%, rgba(16,14,26,0.78) 75%);
     border: 2px solid rgba(255,200,0,0.45);
     box-shadow: 0 0 28px rgba(255,140,0,0.22);
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px;
   }
-  .preview-box canvas { width: 112px; height: 112px; display: block; }
+  .preview-box canvas { width: 116px; height: 116px; display: block; }
   #homeHeroName { font-size: 13px; font-weight: bold; color: #ffd94a; margin-top: 4px; }
 
   .home-actions {
@@ -108,10 +108,10 @@
     box-shadow: 0 0 14px rgba(255,200,0,0.3);
   }
   .hero-preview-wrap {
-    width: 100%; height: 104px; display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 108px; display: flex; align-items: center; justify-content: center;
     margin-bottom: 6px;
   }
-  .hero-preview-wrap canvas { width: 98px; height: 98px; display: block; }
+  .hero-preview-wrap canvas { width: 102px; height: 102px; display: block; }
   .hero-name { font-size: 15px; font-weight: 800; line-height: 1.25; color: #fff; }
   .hero-lvl { font-size: 12px; color: #b8b8c8; margin-top: 3px; line-height: 1.2; }
   .hero-role { font-size: 11px; color: #7ee787; margin-top: 4px; font-weight: 600; line-height: 1.2; }
@@ -211,7 +211,6 @@
 </head>
 <body>
 
-<!-- MP3 музыка главного экрана (положи menu.mp3 рядом с index.html) -->
 <audio id="menuMusic" src="menu.mp3" loop preload="auto"></audio>
 
 <canvas id="game"></canvas>
@@ -292,7 +291,7 @@
 </div>
 
 <script>
-// === 0. MP3 МУЗЫКА МЕНЮ + КОРОТКИЕ SFX ===
+// === 0. MP3 МУЗЫКА МЕНЮ + SFX ===
 const menuMusic = document.getElementById('menuMusic');
 const btnMusic = document.getElementById('btnMusic');
 let musicEnabled = true;
@@ -309,10 +308,7 @@ function syncMusic() {
   menuMusic.play().catch(() => {});
 }
 
-btnMusic.onclick = () => {
-  musicEnabled = !musicEnabled;
-  syncMusic();
-};
+btnMusic.onclick = () => { musicEnabled = !musicEnabled; syncMusic(); };
 
 document.addEventListener('pointerdown', () => {
   if (!audioCtx) {
@@ -355,11 +351,11 @@ function playSfx(type) {
 
 // === 1. КОНФИГУРАЦИЯ 5 ПЕРСОНАЖЕЙ ===
 const HERO_DEFS = [
-  { id: 'warrior', name: 'Воин',    role: 'Ближний бой',    icon: '⚔️', armor: '#d63031', armorDark: '#7a1718', trim: '#dfe6e9', weapon: 'sword',  baseHp: 1200, baseAtk: 85,  baseSpd: 185, baseDef: 12, range: 70 },
-  { id: 'mage',    name: 'Маг',     role: 'Дальний урон',   icon: '🧙', armor: '#0984e3', armorDark: '#05448c', trim: '#74b9ff', weapon: 'staff',  baseHp: 900,  baseAtk: 105, baseSpd: 195, baseDef: 6,  range: 290 },
-  { id: 'archer',  name: 'Лучник',  role: 'Скорость и лук', icon: '🏹', armor: '#00b894', armorDark: '#00634f', trim: '#d39e6a', weapon: 'bow',    baseHp: 950,  baseAtk: 90,  baseSpd: 225, baseDef: 8,  range: 340 },
-  { id: 'necro',   name: 'Некро',   role: 'Тёмная магия',   icon: '💀', armor: '#6c5ce7', armorDark: '#34217d', trim: '#d6c8ff', weapon: 'scythe', baseHp: 1000, baseAtk: 95,  baseSpd: 190, baseDef: 8,  range: 260 },
-  { id: 'paladin', name: 'Паладин', role: 'Защита / Танк',  icon: '🛡️', armor: '#f1c40f', armorDark: '#9c7800', trim: '#fff3a1', weapon: 'mace',   baseHp: 1350, baseAtk: 75,  baseSpd: 175, baseDef: 18, range: 75 }
+  { id: 'warrior', name: 'Воин',    role: 'Ближний бой',    icon: '⚔️', armor: '#b92b27', armorDark: '#4a0d0c', trim: '#cfd8dc', weapon: 'sword',  baseHp: 1200, baseAtk: 85,  baseSpd: 185, baseDef: 12, range: 70 },
+  { id: 'mage',    name: 'Маг',     role: 'Дальний урон',   icon: '🧙', armor: '#1565c0', armorDark: '#0a2540', trim: '#64b5f6', weapon: 'staff',  baseHp: 900,  baseAtk: 105, baseSpd: 195, baseDef: 6,  range: 290 },
+  { id: 'archer',  name: 'Лучник',  role: 'Скорость и лук', icon: '🏹', armor: '#1b7a5a', armorDark: '#0b3627', trim: '#c48f5a', weapon: 'bow',    baseHp: 950,  baseAtk: 90,  baseSpd: 225, baseDef: 8,  range: 340 },
+  { id: 'necro',   name: 'Некро',   role: 'Тёмная магия',   icon: '💀', armor: '#51389c', armorDark: '#1e1240', trim: '#c5b4f8', weapon: 'scythe', baseHp: 1000, baseAtk: 95,  baseSpd: 190, baseDef: 8,  range: 260 },
+  { id: 'paladin', name: 'Паладин', role: 'Защита / Танк',  icon: '🛡️', armor: '#d4a017', armorDark: '#594205', trim: '#fff1a8', weapon: 'mace',   baseHp: 1350, baseAtk: 75,  baseSpd: 175, baseDef: 18, range: 75 }
 ];
 
 let save = JSON.parse(localStorage.getItem('dungeon_arena_save_v3')) || {
@@ -390,7 +386,7 @@ function getHeroStats(id) {
   };
 }
 
-// === 2. УЛЬТРА-ДЕТАЛИЗИРОВАННАЯ МУЛЬТЯШНАЯ ОТРИСОВКА ===
+// === 2. РЕАЛИСТИЧНАЯ АНАТОМИЧНАЯ ОТРИСОВКА ПЕРСОНАЖЕЙ ===
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const mini = document.getElementById('minimap');
@@ -406,161 +402,204 @@ function setupHiDPICanvas(c, cssW, cssH) {
 }
 
 function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
-  const bob = e.moving ? Math.sin(e.walkPhase || 0) * 2.5 : 0;
-  const leg = e.moving ? Math.sin(e.walkPhase || 0) * 5.2 : 0;
-  const armSwing = e.moving ? Math.cos(e.walkPhase || 0) * 2.5 : 0;
-  const outline = '#100e16';
+  const bob = e.moving ? Math.sin(e.walkPhase || 0) * 1.8 : 0;
+  const stride = e.moving ? Math.sin(e.walkPhase || 0) * 6.5 : 0;
+  const outline = 'rgba(12, 11, 16, 0.85)';
+  const skinBase = e.heroId === 'necro' ? '#b7b0c4' : '#d9a47c';
+  const skinShade = e.heroId === 'necro' ? '#665e78' : '#8f5d3b';
 
   c.save(); c.translate(sx, sy); c.scale(scale, scale);
   c.lineJoin = 'round'; c.lineCap = 'round';
 
-  // Тень
-  c.fillStyle = 'rgba(0,0,0,0.48)';
-  c.beginPath(); c.ellipse(0, 17.5, 14.5, 5.8, 0, 0, Math.PI * 2); c.fill();
+  // Контактная тень
+  const shGrad = c.createRadialGradient(0, 22, 2, 0, 22, 19);
+  shGrad.addColorStop(0, 'rgba(0,0,0,0.62)');
+  shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = shGrad;
+  c.beginPath(); c.ellipse(0, 22, 19, 7, 0, 0, Math.PI * 2); c.fill();
 
-  // Плащ с градиентом и складками
-  const capeGrad = c.createLinearGradient(0, -4, 0, 16);
-  capeGrad.addColorStop(0, e.armor);
-  capeGrad.addColorStop(1, e.armorDark || '#2d2d3d');
-  c.fillStyle = capeGrad;
-  c.strokeStyle = outline; c.lineWidth = 2.1;
+  // Плащ / мантия с объёмными складками
+  const cloakGrad = c.createLinearGradient(-15, -6, 15, 21);
+  cloakGrad.addColorStop(0, e.armor);
+  cloakGrad.addColorStop(0.55, e.armorDark || '#222');
+  cloakGrad.addColorStop(1, '#0d0d12');
+  c.fillStyle = cloakGrad;
+  c.strokeStyle = outline; c.lineWidth = 1.6;
   c.beginPath();
-  c.moveTo(-10.5, -4 + bob); c.quadraticCurveTo(-16, 6 + bob, -13.5, 14.5 + bob);
-  c.quadraticCurveTo(-4, 17.5 + bob, 0, 15.5 + bob);
-  c.quadraticCurveTo(4, 17.5 + bob, 13.5, 14.5 + bob);
-  c.quadraticCurveTo(16, 6 + bob, 10.5, -4 + bob);
+  c.moveTo(-11, -5 + bob);
+  c.bezierCurveTo(-18, 5 + bob, -17, 17 + bob, -11, 21 + bob);
+  c.lineTo(11, 21 + bob);
+  c.bezierCurveTo(17, 17 + bob, 18, 5 + bob, 11, -5 + bob);
   c.closePath(); c.fill(); c.stroke();
 
-  // Ботинки с манжетами
-  c.fillStyle = '#3e2723';
-  c.beginPath(); c.roundRect(-8.8, 9 + leg * 0.45, 7.2, 8, 3); c.fill(); c.stroke();
-  c.beginPath(); c.roundRect(1.6, 9 - leg * 0.45, 7.2, 8, 3); c.fill(); c.stroke();
-  c.fillStyle = e.trim;
-  c.fillRect(-8.2, 9.5 + leg * 0.45, 6, 2);
-  c.fillRect(2.2, 9.5 - leg * 0.45, 6, 2);
-
-  // Кираса с градиентом
-  const armorGrad = c.createLinearGradient(-10, -6, 10, 11);
-  armorGrad.addColorStop(0, e.slow > 0 ? '#4da6ff' : e.armor);
-  armorGrad.addColorStop(1, e.slow > 0 ? '#1b4f8c' : (e.armorDark || '#222'));
-  c.fillStyle = armorGrad;
-  c.beginPath(); c.roundRect(-10.8, -6.5 + bob, 21.6, 17.5, 6.2); c.fill(); c.stroke();
-
-  // Нагрудный блик и отделка
-  c.fillStyle = 'rgba(255,255,255,0.24)';
-  c.beginPath(); c.roundRect(-8, -4.5 + bob, 6, 11, 3); c.fill();
-  c.strokeStyle = e.trim; c.lineWidth = 1.2;
-  c.beginPath(); c.moveTo(0, -5 + bob); c.lineTo(0, 3.5 + bob); c.stroke();
-
-  // Ремень + пряжка + заклёпки
-  c.strokeStyle = outline; c.lineWidth = 2;
-  c.fillStyle = '#3b2419';
-  c.beginPath(); c.roundRect(-10.8, 4 + bob, 21.6, 4.2, 1.5); c.fill(); c.stroke();
-  c.fillStyle = '#ffd94a';
-  c.beginPath(); c.roundRect(-3.6, 3.1 + bob, 7.2, 6, 1.6); c.fill(); c.stroke();
-
-  // Наплечники с заклёпками
-  [-10.8, 10.8].forEach(px => {
+  // Ноги (бёдра, колени, сапоги)
+  const drawLeg = (lx, offset) => {
+    const legGrad = c.createLinearGradient(lx - 4, 7, lx + 4, 22);
+    legGrad.addColorStop(0, '#362620');
+    legGrad.addColorStop(1, '#16100e');
+    c.fillStyle = legGrad;
+    c.strokeStyle = outline; c.lineWidth = 1.5;
+    c.beginPath();
+    c.roundRect(lx - 3.6, 7 + offset * 0.4, 7.2, 14, 3);
+    c.fill(); c.stroke();
+    // Наколенник / отворот сапога
     c.fillStyle = e.trim;
-    c.beginPath(); c.arc(px, -3 + bob, 5.2, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = outline;
-    c.beginPath(); c.arc(px, -3 + bob, 1.3, 0, Math.PI * 2); c.fill();
+    c.fillRect(lx - 3.2, 12.5 + offset * 0.4, 6.4, 2.2);
+  };
+  drawLeg(-5.2, stride);
+  drawLeg(5.2, -stride);
+
+  // Торс (анатомическая трапеция с освещением слева-сверху)
+  const torsoGrad = c.createLinearGradient(-13, -8, 13, 10);
+  torsoGrad.addColorStop(0, e.slow > 0 ? '#5bb4ff' : e.trim);
+  torsoGrad.addColorStop(0.22, e.slow > 0 ? '#2b78c7' : e.armor);
+  torsoGrad.addColorStop(1, e.armorDark || '#1b1b24');
+  c.fillStyle = torsoGrad;
+  c.strokeStyle = outline; c.lineWidth = 1.7;
+  c.beginPath();
+  c.moveTo(-12.5, -6.5 + bob);
+  c.lineTo(12.5, -6.5 + bob);
+  c.lineTo(9.2, 9.5 + bob);
+  c.lineTo(-9.2, 9.5 + bob);
+  c.closePath(); c.fill(); c.stroke();
+
+  // Рёбра жёсткости / нагрудник
+  c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 1.1;
+  c.beginPath();
+  c.moveTo(-6, -3 + bob); c.quadraticCurveTo(0, 2 + bob, 6, -3 + bob);
+  c.stroke();
+
+  // Кожаный пояс с металлической пряжкой
+  c.fillStyle = '#2d1c15'; c.strokeStyle = outline; c.lineWidth = 1.4;
+  c.fillRect(-10.2, 5.5 + bob, 20.4, 4.2);
+  c.fillStyle = '#d4af37';
+  c.fillRect(-3, 5.2 + bob, 6, 4.8);
+
+  // Плечи и наплечники (с объёмным бликом)
+  [-12.2, 12.2].forEach((px, idx) => {
+    const shG = c.createRadialGradient(px - 2, -6 + bob, 1, px, -3 + bob, 7.5);
+    shG.addColorStop(0, '#ffffff');
+    shG.addColorStop(0.35, e.trim);
+    shG.addColorStop(1, e.armorDark || '#222');
+    c.fillStyle = shG; c.strokeStyle = outline; c.lineWidth = 1.6;
+    c.beginPath();
+    c.ellipse(px, -3.5 + bob + (idx === 0 ? stride * 0.15 : -stride * 0.15), 6.2, 4.8, idx === 0 ? -0.25 : 0.25, 0, Math.PI * 2);
+    c.fill(); c.stroke();
   });
 
-  // Левая рука / Щит
+  // Щит на левой руке для танка/воина
   if (e.heroId === 'warrior' || e.heroId === 'paladin') {
-    c.fillStyle = e.armor; c.strokeStyle = outline; c.lineWidth = 2.1;
-    c.beginPath(); c.roundRect(-19, -4.5 + bob + armSwing * 0.3, 10.5, 14.5, 4.5); c.fill(); c.stroke();
-    c.fillStyle = e.trim;
-    c.beginPath(); c.arc(-13.8, 2.8 + bob + armSwing * 0.3, 2.7, 0, Math.PI * 2); c.fill();
-  } else {
-    c.fillStyle = '#f6d1b1';
-    c.beginPath(); c.arc(-11.8, 2.5 + bob + armSwing * 0.4, 3.8, 0, Math.PI * 2); c.fill(); c.stroke();
+    const shieldGrad = c.createLinearGradient(-22, -4, -12, 11);
+    shieldGrad.addColorStop(0, e.armor);
+    shieldGrad.addColorStop(1, '#121218');
+    c.fillStyle = shieldGrad; c.strokeStyle = outline; c.lineWidth = 1.6;
+    c.beginPath();
+    c.moveTo(-21, -3 + bob); c.lineTo(-12, -3 + bob);
+    c.lineTo(-13, 7 + bob); c.lineTo(-16.5, 13 + bob); c.lineTo(-20, 7 + bob);
+    c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = e.trim; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(-16.5, -1 + bob); c.lineTo(-16.5, 10 + bob); c.stroke();
   }
 
-  // Голова
-  c.fillStyle = e.heroId === 'necro' ? '#dfd9eb' : '#f6d1b1';
-  c.strokeStyle = outline; c.lineWidth = 2.1;
-  c.beginPath(); c.arc(0, -13 + bob, 9.6, 0, Math.PI * 2); c.fill(); c.stroke();
+  // Шея
+  c.fillStyle = skinShade;
+  c.fillRect(-3.6, -10.5 + bob, 7.2, 5.2);
 
-  // Румянец
-  if (e.heroId !== 'necro') {
-    c.fillStyle = 'rgba(255,105,105,0.34)';
-    c.beginPath(); c.ellipse(-5.2, -10.5 + bob, 2.3, 1.4, 0, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.ellipse(5.2, -10.5 + bob, 2.3, 1.4, 0, 0, Math.PI * 2); c.fill();
-  }
+  // Голова (реалистичный овал с тенью)
+  const headGrad = c.createRadialGradient(-3, -18 + bob, 1.5, 0, -15.5 + bob, 9.5);
+  headGrad.addColorStop(0, skinBase);
+  headGrad.addColorStop(1, skinShade);
+  c.fillStyle = headGrad; c.strokeStyle = outline; c.lineWidth = 1.6;
+  c.beginPath(); c.ellipse(0, -15.5 + bob, 7.8, 8.8, 0, 0, Math.PI * 2); c.fill(); c.stroke();
 
-  // Глаза со свечением
-  const eyeX = Math.cos(e.aimAngle || 0) * 1.6;
-  const eyeColor = e.heroId === 'necro' ? '#ff2a6d' : e.heroId === 'mage' ? '#00d2ff' : '#161620';
-  c.fillStyle = eyeColor;
-  c.beginPath(); c.ellipse(-3.5 + eyeX, -12.5 + bob, 2.3, 3, 0, 0, Math.PI * 2); c.fill();
-  c.beginPath(); c.ellipse(3.5 + eyeX, -12.5 + bob, 2.3, 3, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#fff';
-  c.beginPath(); c.arc(-4.2 + eyeX, -13.6 + bob, 1, 0, Math.PI * 2); c.fill();
-  c.beginPath(); c.arc(2.8 + eyeX, -13.6 + bob, 1, 0, Math.PI * 2); c.fill();
+  // Брови, нос и глаза (сдвиг по направлению прицела)
+  const lookX = Math.cos(e.aimAngle || 0) * 1.9;
+  const eyeCol = e.heroId === 'necro' ? '#ff3b7f' : e.heroId === 'mage' ? '#38e8ff' : '#1b2028';
+  c.strokeStyle = e.heroId === 'necro' ? '#d6c8ff' : '#3a2419'; c.lineWidth = 1.4;
+  c.beginPath();
+  c.moveTo(-5.2 + lookX, -17.6 + bob); c.lineTo(-1.4 + lookX, -16.8 + bob);
+  c.moveTo(1.4 + lookX, -16.8 + bob); c.lineTo(5.2 + lookX, -17.6 + bob);
+  c.stroke();
 
-  // Головные уборы
-  c.strokeStyle = outline; c.lineWidth = 2.1;
+  c.fillStyle = eyeCol;
+  c.beginPath();
+  c.arc(-3.1 + lookX, -15 + bob, 1.5, 0, Math.PI * 2);
+  c.arc(3.1 + lookX, -15 + bob, 1.5, 0, Math.PI * 2);
+  c.fill();
+
+  // Переносица / нос
+  c.strokeStyle = 'rgba(40, 20, 12, 0.55)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(lookX * 0.7, -16 + bob); c.lineTo(lookX * 0.7 + 0.6, -13.2 + bob); c.stroke();
+
+  // Шлемы / капюшоны
+  c.strokeStyle = outline; c.lineWidth = 1.6;
   if (e.heroId === 'warrior') {
-    c.fillStyle = '#ff4757'; c.beginPath(); c.roundRect(-2.6, -28 + bob, 5.2, 10, 2.5); c.fill(); c.stroke();
-    c.fillStyle = '#b2bec3'; c.beginPath(); c.arc(0, -14.8 + bob, 10.2, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#dfe6e9'; c.beginPath(); c.roundRect(-10.8, -16.4 + bob, 21.6, 4.2, 2); c.fill(); c.stroke();
+    const hGrad = c.createLinearGradient(-9, -27, 9, -15);
+    hGrad.addColorStop(0, '#eef5fa'); hGrad.addColorStop(1, '#54626f');
+    c.fillStyle = hGrad;
+    c.beginPath(); c.arc(0, -16.5 + bob, 8.8, Math.PI, 0); c.lineTo(8.8, -14 + bob); c.lineTo(-8.8, -14 + bob); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#c62828';
+    c.beginPath(); c.moveTo(-2, -25 + bob); c.quadraticCurveTo(-10, -32 + bob, -15, -24 + bob); c.quadraticCurveTo(-7, -23 + bob, -2, -21 + bob); c.fill();
   } else if (e.heroId === 'paladin') {
-    c.fillStyle = '#fff6b8';
-    c.beginPath(); c.moveTo(-8, -16 + bob); c.quadraticCurveTo(-17, -25 + bob, -10.5, -27.5 + bob); c.lineTo(-5, -19.5 + bob); c.closePath(); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(8, -16 + bob); c.quadraticCurveTo(17, -25 + bob, 10.5, -27.5 + bob); c.lineTo(5, -19.5 + bob); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#f1c40f'; c.beginPath(); c.arc(0, -14.8 + bob, 10.2, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#ffeaa7'; c.beginPath(); c.roundRect(-10.8, -16.4 + bob, 21.6, 4.2, 2); c.fill(); c.stroke();
+    const pGrad = c.createLinearGradient(-9, -27, 9, -15);
+    pGrad.addColorStop(0, '#fff3a1'); pGrad.addColorStop(1, '#7a5901');
+    c.fillStyle = pGrad;
+    c.beginPath(); c.arc(0, -16.5 + bob, 8.8, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#fff9d6';
+    c.beginPath(); c.moveTo(-7, -21 + bob); c.lineTo(-17, -30 + bob); c.lineTo(-10, -22 + bob); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(7, -21 + bob); c.lineTo(17, -30 + bob); c.lineTo(10, -22 + bob); c.closePath(); c.fill(); c.stroke();
   } else if (e.heroId === 'mage') {
-    c.fillStyle = '#0652a8'; c.beginPath(); c.ellipse(0, -16.8 + bob, 15, 4.6, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = '#0984e3';
-    c.beginPath(); c.moveTo(-9.2, -17.5 + bob); c.quadraticCurveTo(-2, -32.5 + bob, 5.5, -32 + bob); c.quadraticCurveTo(6.5, -23.5 + bob, 9.2, -17.5 + bob); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#ffeaa7'; c.beginPath(); c.arc(0, -21 + bob, 2.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#0d47a1';
+    c.beginPath(); c.ellipse(0, -19.5 + bob, 13.5, 3.6, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-8, -20 + bob); c.quadraticCurveTo(0, -36 + bob, 9, -25 + bob); c.lineTo(8, -19.5 + bob); c.closePath(); c.fill(); c.stroke();
   } else if (e.heroId === 'necro') {
-    c.fillStyle = '#3f2b96';
-    c.beginPath(); c.moveTo(-11.2, -13 + bob); c.quadraticCurveTo(0, -32 + bob, 11.2, -13 + bob); c.quadraticCurveTo(0, -18.5 + bob, -11.2, -13 + bob); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#d6c8ff'; c.beginPath(); c.arc(0, -20.5 + bob, 2.4, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#251749';
+    c.beginPath(); c.arc(0, -16 + bob, 9.5, Math.PI * 0.95, Math.PI * 2.05); c.quadraticCurveTo(0, -34 + bob, -9.2, -14.5 + bob); c.fill(); c.stroke();
   } else if (e.heroId === 'archer') {
-    c.fillStyle = '#ffd94a';
-    c.beginPath(); c.moveTo(-7, -20 + bob); c.quadraticCurveTo(-16, -27 + bob, -11.5, -29.5 + bob); c.quadraticCurveTo(-7, -24.5 + bob, -4, -20 + bob); c.fill(); c.stroke();
-    c.fillStyle = '#009473';
-    c.beginPath(); c.arc(0, -14.8 + bob, 10.2, Math.PI * 0.92, Math.PI * 0.08); c.quadraticCurveTo(0, -18.5 + bob, -10.2, -14.2 + bob); c.fill(); c.stroke();
+    c.fillStyle = '#145a43';
+    c.beginPath(); c.arc(0, -16 + bob, 9.2, Math.PI, 0); c.lineTo(9.2, -13.5 + bob); c.lineTo(-9.2, -13.5 + bob); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#e0b130';
+    c.beginPath(); c.moveTo(-5, -23 + bob); c.lineTo(-15, -31 + bob); c.lineTo(-8, -22 + bob); c.closePath(); c.fill();
   }
 
-  // Оружие
-  c.save(); c.translate(2, 1 + bob); c.rotate(e.aimAngle || 0);
+  // Реалистичное оружие с градиентом и свечением
+  c.save(); c.translate(2, 0.5 + bob); c.rotate(e.aimAngle || 0);
   const swing = e.atkAnim > 0 ? Math.sin(e.atkAnim * 20) * 0.75 : 0;
-  c.rotate(swing); c.strokeStyle = outline; c.lineWidth = 2.1;
+  c.rotate(swing); c.strokeStyle = outline; c.lineWidth = 1.5;
 
   if (e.weapon === 'sword') {
-    c.fillStyle = '#eef4fa'; c.beginPath(); c.moveTo(9, -3.6); c.lineTo(25, -3.2); c.lineTo(31, 0); c.lineTo(25, 3.2); c.lineTo(9, 3.6); c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle = '#95a5a6'; c.lineWidth = 1; c.beginPath(); c.moveTo(11, 0); c.lineTo(26, 0); c.stroke();
-    c.strokeStyle = outline; c.lineWidth = 2.1;
-    c.fillStyle = '#f1c40f'; c.beginPath(); c.roundRect(7, -7.5, 4.5, 15, 2); c.fill(); c.stroke();
+    const blade = c.createLinearGradient(8, -3, 33, 3);
+    blade.addColorStop(0, '#78909c'); blade.addColorStop(0.5, '#ffffff'); blade.addColorStop(1, '#b0bec5');
+    c.fillStyle = blade;
+    c.beginPath(); c.moveTo(8, -3); c.lineTo(27, -2.5); c.lineTo(35, 0); c.lineTo(27, 2.5); c.lineTo(8, 3); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#d4af37'; c.fillRect(6.5, -7.5, 3.6, 15);
   } else if (e.weapon === 'bow') {
-    c.strokeStyle = outline; c.lineWidth = 6.8; c.beginPath(); c.arc(6, 0, 13, -Math.PI * 0.46, Math.PI * 0.46); c.stroke();
-    c.strokeStyle = '#b5763e'; c.lineWidth = 3.8; c.beginPath(); c.arc(6, 0, 13, -Math.PI * 0.46, Math.PI * 0.46); c.stroke();
-    c.strokeStyle = '#fff'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(7.5, -12.5); c.lineTo(e.atkAnim > 0 ? 2.5 : 7.5, 0); c.lineTo(7.5, 12.5); c.stroke();
+    c.strokeStyle = '#5d3a1a'; c.lineWidth = 4.2;
+    c.beginPath(); c.arc(5, 0, 14.5, -Math.PI * 0.48, Math.PI * 0.48); c.stroke();
+    c.strokeStyle = 'rgba(235,235,245,0.75)'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(6.5, -14); c.lineTo(e.atkAnim > 0 ? 1 : 6.5, 0); c.lineTo(6.5, 14); c.stroke();
   } else if (e.weapon === 'staff') {
-    c.fillStyle = '#6d4c41'; c.beginPath(); c.roundRect(6, -2.3, 21, 4.6, 2); c.fill(); c.stroke();
-    c.fillStyle = 'rgba(0,210,255,0.4)'; c.beginPath(); c.arc(27, 0, 9.5, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#00d2ff'; c.beginPath(); c.arc(27, 0, 5.2, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#4e342e'; c.fillRect(5, -2, 23, 4);
+    const orb = c.createRadialGradient(29, 0, 1, 29, 0, 10);
+    orb.addColorStop(0, '#ffffff'); orb.addColorStop(0.45, '#29b6f6'); orb.addColorStop(1, 'rgba(41,182,246,0)');
+    c.fillStyle = orb; c.beginPath(); c.arc(29, 0, 10, 0, Math.PI * 2); c.fill();
   } else if (e.weapon === 'scythe') {
-    c.fillStyle = '#3f2b56'; c.beginPath(); c.roundRect(6, -2.1, 22, 4.2, 2); c.fill(); c.stroke();
-    c.fillStyle = '#e2d7ff'; c.beginPath(); c.moveTo(24, -1.6); c.quadraticCurveTo(34, 3, 30, 13); c.quadraticCurveTo(22, 6.5, 20, 2); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#2d1e3e'; c.fillRect(5, -2, 24, 4);
+    c.fillStyle = '#d1c4e9';
+    c.beginPath(); c.moveTo(25, -2); c.quadraticCurveTo(37, 2, 32, 15); c.quadraticCurveTo(25, 6, 21, 2); c.closePath(); c.fill(); c.stroke();
   } else if (e.weapon === 'mace') {
-    c.fillStyle = '#795548'; c.beginPath(); c.roundRect(6, -2.3, 17, 4.6, 2); c.fill(); c.stroke();
-    c.fillStyle = '#f1c40f'; c.beginPath(); c.arc(24, 0, 7, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = '#fff8c4'; c.beginPath(); c.arc(22.2, -1.8, 2.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#4e342e'; c.fillRect(5, -2.2, 18, 4.4);
+    const mGrad = c.createRadialGradient(24, -2, 1, 25, 0, 8);
+    mGrad.addColorStop(0, '#fff9c4'); mGrad.addColorStop(0.7, '#d4af37'); mGrad.addColorStop(1, '#5d4037');
+    c.fillStyle = mGrad; c.beginPath(); c.arc(25, 0, 7.5, 0, Math.PI * 2); c.fill(); c.stroke();
   }
   c.restore();
 
   if (showHp) {
     const bw = 38;
-    c.fillStyle = 'rgba(0,0,0,0.85)'; c.fillRect(-bw/2 - 1, -36 + bob, bw + 2, 7);
+    c.fillStyle = 'rgba(0,0,0,0.85)'; c.fillRect(-bw/2 - 1, -39 + bob, bw + 2, 7);
     c.fillStyle = e === player ? '#2ecc71' : '#e74c3c';
-    c.fillRect(-bw/2, -35 + bob, bw * Math.max(0, e.hp / e.maxHp), 5);
+    c.fillRect(-bw/2, -38 + bob, bw * Math.max(0, e.hp / e.maxHp), 5);
   }
   c.restore();
 }
@@ -640,9 +679,9 @@ function renderHome() {
   const st = getHeroStats(save.selected);
   document.getElementById('homeHeroName').textContent = `${st.name} • Ур. ${st.lvl}`;
   const hp = document.getElementById('homePreview');
-  const hctx = setupHiDPICanvas(hp, 112, 112);
-  hctx.clearRect(0, 0, 112, 112);
-  drawCharacter(hctx, { ...st, heroId: st.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0 }, 52, 68, 1.75, false);
+  const hctx = setupHiDPICanvas(hp, 116, 116);
+  hctx.clearRect(0, 0, 116, 116);
+  drawCharacter(hctx, { ...st, heroId: st.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0 }, 54, 68, 1.85, false);
 }
 
 function renderSelect() {
@@ -658,8 +697,8 @@ function renderSelect() {
       <div class="hero-lvl">Ур. ${st.lvl}</div>
       <div class="hero-role">${h.role}</div>
     `;
-    const cctx = setupHiDPICanvas(card.querySelector('canvas'), 98, 98);
-    drawCharacter(cctx, { ...h, heroId: h.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0 }, 46, 62, 1.5, false);
+    const cctx = setupHiDPICanvas(card.querySelector('canvas'), 102, 102);
+    drawCharacter(cctx, { ...h, heroId: h.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0 }, 48, 62, 1.6, false);
     card.onclick = () => { save.selected = h.id; upgradeTarget = h.id; saveGame(); renderSelect(); };
     grid.appendChild(card);
   });
@@ -873,7 +912,6 @@ function update(dt) {
       player.walkPhase += dt * 14; player.moving = true;
     } else { player.moving = false; }
 
-    // Магнит и сбор предметов
     for (let i = pickups.length - 1; i >= 0; i--) {
       const pk = pickups[i];
       const dx = player.x - pk.x, dy = player.y - pk.y;
