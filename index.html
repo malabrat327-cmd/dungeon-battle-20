@@ -133,14 +133,14 @@
 <script>
 // === 1. КОНФИГУРАЦИЯ 5 ПЕРСОНАЖЕЙ В ЭКИПИРОВКЕ ===
 const HERO_DEFS = [
-  { id: 'warrior', name: 'Воин',   icon: '⚔️', armor: '#a82828', trim: '#c0c8d4', weapon: 'sword', baseHp: 1200, baseAtk: 85,  baseSpd: 185, baseDef: 12, range: 70 },
-  { id: 'mage',    name: 'Маг',    icon: '🧙', armor: '#2458a8', trim: '#5ec8ff', weapon: 'staff', baseHp: 900,  baseAtk: 105, baseSpd: 195, baseDef: 6,  range: 290 },
-  { id: 'archer',  name: 'Лучник', icon: '🏹', armor: '#1f7a3f', trim: '#a66b3a', weapon: 'bow',   baseHp: 950,  baseAtk: 90,  baseSpd: 225, baseDef: 8,  range: 340 },
-  { id: 'necro',   name: 'Некро',  icon: '💀', armor: '#5a2b7a', trim: '#c28bff', weapon: 'scythe',baseHp: 1000, baseAtk: 95,  baseSpd: 190, baseDef: 8,  range: 260 },
-  { id: 'paladin', name: 'Паладин',icon: '🛡️', armor: '#b58d1b', trim: '#f7e58d', weapon: 'mace',  baseHp: 1350, baseAtk: 75,  baseSpd: 175, baseDef: 18, range: 75 }
+  { id: 'warrior', name: 'Воин',    icon: '⚔️', armor: '#a82828', trim: '#c0c8d4', weapon: 'sword',  baseHp: 1200, baseAtk: 85,  baseSpd: 185, baseDef: 12, range: 70 },
+  { id: 'mage',    name: 'Маг',     icon: '🧙', armor: '#2458a8', trim: '#5ec8ff', weapon: 'staff',  baseHp: 900,  baseAtk: 105, baseSpd: 195, baseDef: 6,  range: 290 },
+  { id: 'archer',  name: 'Лучник',  icon: '🏹', armor: '#1f7a3f', trim: '#a66b3a', weapon: 'bow',    baseHp: 950,  baseAtk: 90,  baseSpd: 225, baseDef: 8,  range: 340 },
+  { id: 'necro',   name: 'Некро',   icon: '💀', armor: '#5a2b7a', trim: '#c28bff', weapon: 'scythe', baseHp: 1000, baseAtk: 95,  baseSpd: 190, baseDef: 8,  range: 260 },
+  { id: 'paladin', name: 'Паладин', icon: '🛡️', armor: '#b58d1b', trim: '#f7e58d', weapon: 'mace',   baseHp: 1350, baseAtk: 75,  baseSpd: 175, baseDef: 18, range: 75 }
 ];
 
-let save = JSON.parse(localStorage.getItem('dungeon_arena_save_v2')) || {
+let save = JSON.parse(localStorage.getItem('dungeon_arena_save_v3')) || {
   gold: 300,
   selected: 'archer',
   heroes: {
@@ -152,7 +152,7 @@ let save = JSON.parse(localStorage.getItem('dungeon_arena_save_v2')) || {
   }
 };
 
-function saveGame() { localStorage.setItem('dungeon_arena_save_v2', JSON.stringify(save)); }
+function saveGame() { localStorage.setItem('dungeon_arena_save_v3', JSON.stringify(save)); }
 
 function getHeroStats(id) {
   const def = HERO_DEFS.find(h => h.id === id);
@@ -259,7 +259,6 @@ function startGame() {
   entities = []; projectiles = []; texts = []; pickups = [];
   runGold = 0; potCharges = 1; freezeCharges = 1; skill2Cd = 0; pickupTimer = 0;
 
-  // Стартовые бонусы на карте
   for (let i = 0; i < 10; i++) spawnPickup();
 
   const pStats = getHeroStats(save.selected);
@@ -341,95 +340,138 @@ function exitToMenu() {
   renderMenu();
 }
 
-// === 4. ОТРИСОВКА ПЕРСОНАЖЕЙ В ЭКИПИРОВКЕ ===
+// === 4. ДЕТАЛИЗИРОВАННАЯ ОТРИСОВКА ПЕРСОНАЖЕЙ (БЕЗ КРУГА) ===
 function drawCharacter(e, sx, sy) {
   const bob = e.moving ? Math.sin(e.walkPhase) * 2.5 : 0;
-  const leg = e.moving ? Math.sin(e.walkPhase) * 5 : 0;
-  const flip = Math.cos(e.aimAngle) < 0 ? -1 : 1;
+  const leg = e.moving ? Math.sin(e.walkPhase) * 5.5 : 0;
+  const armSwing = e.moving ? Math.cos(e.walkPhase) * 3 : 0;
 
   ctx.save();
   ctx.translate(sx, sy);
 
-  // Тень под ногами
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
-  ctx.beginPath(); ctx.ellipse(0, 15, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
+  // Мягкая тень на полу
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.beginPath(); ctx.ellipse(0, 16, 13, 5.5, 0, 0, Math.PI * 2); ctx.fill();
 
-  // Ноги (анимация шага)
-  ctx.fillStyle = '#1b1d24';
-  ctx.fillRect(-7, 6 + leg * 0.4, 5, 9);
-  ctx.fillRect(2, 6 - leg * 0.4, 5, 9);
+  // Ноги и сапоги
+  ctx.fillStyle = '#181a21';
+  ctx.fillRect(-7, 6 + leg * 0.45, 5, 9);
+  ctx.fillRect(2, 6 - leg * 0.45, 5, 9);
+  ctx.fillStyle = '#4a3525';
+  ctx.fillRect(-8, 12 + leg * 0.45, 6, 4);
+  ctx.fillRect(2, 12 - leg * 0.45, 6, 4);
 
-  // Плащ (у мага и некроманта)
-  if (e.heroId === 'mage' || e.heroId === 'necro' || e.heroId === 'archer') {
+  // Задний плащ
+  ctx.fillStyle = e.heroId === 'warrior' ? '#5e1414' : e.heroId === 'paladin' ? '#8c6d14' : e.armor;
+  ctx.beginPath();
+  ctx.moveTo(-10, -5 + bob);
+  ctx.lineTo(10, -5 + bob);
+  ctx.lineTo(14 + (e.moving ? Math.sin(e.walkPhase) * 2 : 0), 13 + bob);
+  ctx.lineTo(-14 + (e.moving ? Math.sin(e.walkPhase) * 2 : 0), 13 + bob);
+  ctx.closePath(); ctx.fill();
+
+  // Торс / Кираса
+  ctx.fillStyle = e.slow > 0 ? '#2b6cb0' : e.armor;
+  ctx.fillRect(-9, -7 + bob, 18, 15);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(-7, -6 + bob, 6, 12);
+  ctx.fillStyle = '#2d1e14';
+  ctx.fillRect(-9, 3 + bob, 18, 3);
+  ctx.fillStyle = '#ffd94a';
+  ctx.fillRect(-2, 2.5 + bob, 4, 4);
+
+  // Наплечники
+  ctx.fillStyle = e.trim;
+  ctx.beginPath(); ctx.arc(-9, -4 + bob, 4.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(9, -4 + bob, 4.5, 0, Math.PI * 2); ctx.fill();
+
+  // Вторая рука и щит
+  ctx.fillStyle = '#e8c4a0';
+  ctx.beginPath(); ctx.arc(-11, 2 + bob + armSwing * 0.4, 3, 0, Math.PI * 2); ctx.fill();
+  if (e.heroId === 'warrior' || e.heroId === 'paladin') {
     ctx.fillStyle = e.armor;
+    ctx.strokeStyle = e.trim; ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(-10, -4 + bob); ctx.lineTo(10, -4 + bob);
-    ctx.lineTo(13, 12 + bob); ctx.lineTo(-13, 12 + bob);
-    ctx.closePath(); ctx.fill();
+    ctx.roundRect(-17, -4 + bob + armSwing * 0.3, 8, 13, 3);
+    ctx.fill(); ctx.stroke();
   }
 
-  // Торс / Броня
-  ctx.fillStyle = e.slow > 0 ? '#2b6cb0' : e.armor;
-  ctx.fillRect(-9, -6 + bob, 18, 15);
-  ctx.strokeStyle = e.trim; ctx.lineWidth = 1.5;
-  ctx.strokeRect(-9, -6 + bob, 18, 15);
+  // Голова и глаза
+  ctx.fillStyle = e.heroId === 'necro' ? '#d8d2e1' : '#e8c4a0';
+  ctx.beginPath(); ctx.arc(0, -12 + bob, 7.5, 0, Math.PI * 2); ctx.fill();
+  const eyeX = Math.cos(e.aimAngle) * 2;
+  ctx.fillStyle = e.heroId === 'necro' ? '#ff3366' : e.heroId === 'mage' ? '#40d4ff' : '#111';
+  ctx.fillRect(-3.5 + eyeX, -13 + bob, 2, 2.5);
+  ctx.fillRect(1.5 + eyeX, -13 + bob, 2, 2.5);
 
-  // Голова / Шлем / Капюшон
-  ctx.fillStyle = '#e8c4a0';
-  ctx.beginPath(); ctx.arc(0, -11 + bob, 7, 0, Math.PI * 2); ctx.fill();
-
-  if (e.heroId === 'warrior' || e.heroId === 'paladin') {
-    ctx.fillStyle = e.trim;
-    ctx.beginPath(); ctx.arc(0, -12 + bob, 8, Math.PI, 0); ctx.fill();
-    ctx.fillRect(-8, -12 + bob, 16, 4);
-  } else if (e.heroId === 'mage' || e.heroId === 'necro') {
-    ctx.fillStyle = e.armor;
+  // Головные уборы
+  if (e.heroId === 'warrior') {
+    ctx.fillStyle = '#9aa6b5';
+    ctx.beginPath(); ctx.arc(0, -13 + bob, 8.5, Math.PI, 0); ctx.fill();
+    ctx.fillRect(-8.5, -13 + bob, 17, 3);
+    ctx.fillStyle = '#e74c3c';
+    ctx.fillRect(-2, -23 + bob, 4, 8);
+  } else if (e.heroId === 'paladin') {
+    ctx.fillStyle = '#f7e58d';
+    ctx.beginPath(); ctx.arc(0, -13 + bob, 8.5, Math.PI, 0); ctx.fill();
+    ctx.fillRect(-8.5, -13 + bob, 17, 3.5);
+    ctx.fillStyle = '#fff3b0';
+    ctx.beginPath(); ctx.moveTo(-8, -14 + bob); ctx.lineTo(-13, -22 + bob); ctx.lineTo(-5, -17 + bob); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(8, -14 + bob); ctx.lineTo(13, -22 + bob); ctx.lineTo(5, -17 + bob); ctx.fill();
+  } else if (e.heroId === 'mage') {
+    ctx.fillStyle = '#1b3f7a';
+    ctx.beginPath(); ctx.ellipse(0, -15 + bob, 12, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(-10, -10 + bob); ctx.lineTo(0, -24 + bob); ctx.lineTo(10, -10 + bob);
+    ctx.moveTo(-8, -15 + bob); ctx.lineTo(2, -28 + bob); ctx.lineTo(8, -15 + bob);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5ec8ff'; ctx.fillRect(-5, -17 + bob, 10, 2);
+  } else if (e.heroId === 'necro') {
+    ctx.fillStyle = '#3b1854';
+    ctx.beginPath();
+    ctx.moveTo(-10, -10 + bob); ctx.lineTo(0, -25 + bob); ctx.lineTo(10, -10 + bob);
     ctx.closePath(); ctx.fill();
   } else if (e.heroId === 'archer') {
-    ctx.fillStyle = '#155c2e';
-    ctx.beginPath(); ctx.arc(0, -12 + bob, 8, Math.PI * 0.9, Math.PI * 0.1); ctx.fill();
+    ctx.fillStyle = '#145229';
+    ctx.beginPath(); ctx.arc(0, -13 + bob, 8.5, Math.PI * 0.9, Math.PI * 0.1); ctx.fill();
+    ctx.fillStyle = '#ffd94a';
+    ctx.beginPath(); ctx.moveTo(-6, -18 + bob); ctx.lineTo(-12, -24 + bob); ctx.lineTo(-4, -20 + bob); ctx.fill();
   }
 
-  // Оружие, повёрнутое к цели
+  // Оружие
   ctx.save();
   ctx.translate(0, 1 + bob);
   ctx.rotate(e.aimAngle);
-  const swing = e.atkAnim > 0 ? Math.sin(e.atkAnim * 20) * 0.7 : 0;
+  const swing = e.atkAnim > 0 ? Math.sin(e.atkAnim * 20) * 0.75 : 0;
   ctx.rotate(swing);
 
   if (e.weapon === 'sword') {
-    ctx.fillStyle = '#dce6f2'; ctx.fillRect(10, -2.5, 18, 5);
-    ctx.fillStyle = '#c89d28'; ctx.fillRect(8, -6, 3, 12);
+    ctx.fillStyle = '#e6eef8'; ctx.beginPath(); ctx.moveTo(10, -3); ctx.lineTo(28, -2); ctx.lineTo(32, 0); ctx.lineTo(28, 2); ctx.lineTo(10, 3); ctx.fill();
+    ctx.fillStyle = '#a4b4c4'; ctx.fillRect(10, -1, 18, 2);
+    ctx.fillStyle = '#c89d28'; ctx.fillRect(8, -7, 3, 14);
   } else if (e.weapon === 'bow') {
-    ctx.strokeStyle = '#a66b3a'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(10, 0, 11, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
-    ctx.strokeStyle = '#ddd'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(11, -10); ctx.lineTo(11, 10); ctx.stroke();
+    ctx.strokeStyle = '#8c552c'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(8, 0, 12, -Math.PI * 0.48, Math.PI * 0.48); ctx.stroke();
+    ctx.strokeStyle = '#e6e6e6'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(9, -11); ctx.lineTo(e.atkAnim > 0 ? 4 : 9, 0); ctx.lineTo(9, 11); ctx.stroke();
   } else if (e.weapon === 'staff') {
-    ctx.fillStyle = '#6e4726'; ctx.fillRect(8, -2, 20, 4);
-    ctx.fillStyle = '#40d4ff'; ctx.beginPath(); ctx.arc(28, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5c3a1f'; ctx.fillRect(7, -2, 22, 4);
+    ctx.fillStyle = 'rgba(64,212,255,0.35)'; ctx.beginPath(); ctx.arc(30, 0, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#40d4ff'; ctx.beginPath(); ctx.arc(30, 0, 4.5, 0, Math.PI * 2); ctx.fill();
   } else if (e.weapon === 'scythe') {
-    ctx.fillStyle = '#4a355c'; ctx.fillRect(8, -2, 22, 3);
-    ctx.fillStyle = '#d3b2ff'; ctx.beginPath(); ctx.moveTo(27, 0); ctx.lineTo(31, 11); ctx.lineTo(22, 4); ctx.fill();
+    ctx.fillStyle = '#3b294a'; ctx.fillRect(7, -2, 24, 3);
+    ctx.fillStyle = '#d3b2ff'; ctx.beginPath(); ctx.moveTo(28, -1); ctx.lineTo(33, 12); ctx.lineTo(22, 5); ctx.lineTo(26, 2); ctx.fill();
   } else if (e.weapon === 'mace') {
-    ctx.fillStyle = '#75532a'; ctx.fillRect(8, -2, 16, 4);
-    ctx.fillStyle = '#f7e58d'; ctx.beginPath(); ctx.arc(24, 0, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6b4a24'; ctx.fillRect(7, -2, 18, 4);
+    ctx.fillStyle = '#f7e58d'; ctx.beginPath(); ctx.arc(26, 0, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#b58d1b'; ctx.lineWidth = 1.5; ctx.stroke();
   }
   ctx.restore();
 
-  // Обводка игрока для заметности на тёмной карте
-  if (e === player) {
-    ctx.strokeStyle = 'rgba(255,217,74,0.6)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(0, 2, 21, 0, Math.PI * 2); ctx.stroke();
-  }
-
   // HP полоска над головой
-  const bw = 36;
-  ctx.fillStyle = '#000'; ctx.fillRect(-bw/2, -31 + bob, bw, 5);
+  const bw = 38;
+  ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(-bw/2 - 1, -34 + bob, bw + 2, 7);
   ctx.fillStyle = e === player ? '#2ecc71' : '#e74c3c';
-  ctx.fillRect(-bw/2, -31 + bob, bw * Math.max(0, e.hp / e.maxHp), 5);
+  ctx.fillRect(-bw/2, -33 + bob, bw * Math.max(0, e.hp / e.maxHp), 5);
 
   ctx.restore();
 }
@@ -452,7 +494,6 @@ function update(dt) {
   document.getElementById('potCount').textContent = potCharges;
   document.getElementById('freezeCount').textContent = freezeCharges;
 
-  // Периодический спавн здоровья и заморозки
   pickupTimer += dt;
   if (pickupTimer >= 6) {
     pickupTimer = 0;
@@ -460,7 +501,6 @@ function update(dt) {
   }
   pickups.forEach(pk => pk.pulse += dt * 4);
 
-  // Игрок
   if (player.alive) {
     player.atkCd = Math.max(0, player.atkCd - dt);
     if (player.atkAnim > 0) player.atkAnim -= dt;
@@ -476,7 +516,6 @@ function update(dt) {
       player.moving = false;
     }
 
-    // Подбор бонусов игроком
     for (let i = pickups.length - 1; i >= 0; i--) {
       const pk = pickups[i];
       if (Math.hypot(player.x - pk.x, player.y - pk.y) < player.r + pk.r + 6) {
@@ -494,7 +533,6 @@ function update(dt) {
     }
   }
 
-  // Боты
   let alive = 0;
   entities.forEach(e => {
     if (!e.alive) return;
@@ -540,7 +578,6 @@ function update(dt) {
     }
   });
 
-  // Снаряды
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i];
     p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
@@ -574,11 +611,9 @@ function draw() {
   const camX = player.x - canvas.width / 2;
   const camY = player.y - canvas.height / 2;
 
-  // Тёмный фон карты
   ctx.fillStyle = '#090a0f';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Тёмная плитка подземелья
   ctx.strokeStyle = '#151822';
   ctx.lineWidth = 1.5;
   const step = 64;
@@ -591,11 +626,9 @@ function draw() {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
   }
 
-  // Границы арены
   ctx.strokeStyle = '#992222'; ctx.lineWidth = 5;
   ctx.strokeRect(-camX, -camY, WORLD, WORLD);
 
-  // Стены
   ctx.fillStyle = '#101218';
   ctx.strokeStyle = '#252936'; ctx.lineWidth = 2;
   walls.forEach(w => {
@@ -603,7 +636,6 @@ function draw() {
     ctx.strokeRect(w.x - camX, w.y - camY, w.w, w.h);
   });
 
-  // Бонусы (здоровье и заморозка)
   pickups.forEach(pk => {
     const sx = pk.x - camX, sy = pk.y - camY;
     const glow = 16 + Math.sin(pk.pulse) * 4;
@@ -613,13 +645,11 @@ function draw() {
     ctx.fillText(pk.type === 'hp' ? '❤️' : '❄️', sx, sy);
   });
 
-  // Персонажи
   entities.forEach(e => {
     if (!e.alive) return;
     drawCharacter(e, e.x - camX, e.y - camY);
   });
 
-  // Снаряды
   projectiles.forEach(p => {
     const sx = p.x - camX, sy = p.y - camY;
     ctx.save();
@@ -634,20 +664,17 @@ function draw() {
     ctx.restore();
   });
 
-  // Текст урона
   texts.forEach(t => {
     ctx.fillStyle = t.color; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(t.text, t.x - camX, t.y - camY);
   });
 
-  // Тёмная виньетка (эффект ночного подземелья)
   const grad = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 110, canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.65);
   grad.addColorStop(0, 'rgba(0,0,0,0)');
   grad.addColorStop(1, 'rgba(0,0,0,0.72)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Миникарта
   mctx.clearRect(0, 0, mini.width, mini.height);
   const scale = mini.width / WORLD;
   pickups.forEach(pk => {
