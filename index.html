@@ -5,27 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Dungeon Arena 20</title>
 <style>
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-  body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #07070a; font-family: 'Segoe UI', Tahoma, sans-serif; color: #fff; }
-  canvas { display: block; width: 100%; height: 100%; }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body, html {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #07070a;
+    font-family: 'Segoe UI', Tahoma, sans-serif; color: #fff;
+  }
+  canvas#game { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  /* Общие стили экранов меню */
+  /* Общие стили экранов меню (со скроллом!) */
   .screen {
     position: absolute; inset: 0; display: none; flex-direction: column;
-    align-items: center; justify-content: space-between; padding: 18px 16px 24px;
-    z-index: 20; overflow-y: auto;
+    align-items: center; padding: 16px 16px 26px;
+    z-index: 20; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
   .screen.active { display: flex; }
 
-  /* Приветственный главный экран с анимированным фоном */
+  /* Приветственный главный экран */
   #homeScreen {
+    justify-content: space-between;
     background: radial-gradient(circle at 50% 35%, rgba(65, 35, 95, 0.55) 0%, rgba(12, 10, 20, 0.92) 60%, #050508 100%);
   }
   #menuBg { position: absolute; inset: 0; z-index: 15; pointer-events: none; }
 
   .top-bar {
     width: 100%; max-width: 480px; display: flex; justify-content: space-between;
-    align-items: center; position: relative; z-index: 2;
+    align-items: center; position: relative; z-index: 2; flex-shrink: 0;
   }
   .gold-badge {
     background: rgba(255, 200, 0, 0.14); border: 1px solid #ffc800; color: #ffd94a;
@@ -49,17 +55,18 @@
   }
   .game-subtitle { font-size: 13px; color: #c7bedb; letter-spacing: 0.6px; }
   .preview-box {
-    width: 136px; height: 136px; border-radius: 22px; margin-top: 8px;
-    background: radial-gradient(circle, rgba(255,200,0,0.16) 0%, rgba(16,14,26,0.75) 75%);
+    width: 148px; height: 158px; border-radius: 22px; margin-top: 8px;
+    background: radial-gradient(circle, rgba(255,200,0,0.16) 0%, rgba(16,14,26,0.78) 75%);
     border: 2px solid rgba(255,200,0,0.45);
     box-shadow: 0 0 28px rgba(255,140,0,0.22);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px;
   }
-  #homeHeroName { font-size: 13px; font-weight: bold; color: #ffd94a; margin-top: 2px; }
+  .preview-box canvas { width: 112px; height: 112px; display: block; }
+  #homeHeroName { font-size: 13px; font-weight: bold; color: #ffd94a; margin-top: 4px; }
 
   .home-actions {
     width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 10px;
-    position: relative; z-index: 2;
+    position: relative; z-index: 2; flex-shrink: 0;
   }
   .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .btn-menu {
@@ -70,44 +77,56 @@
   }
   .btn-menu:active { transform: scale(0.97); }
   .btn-play {
-    width: 100%; padding: 16px; font-size: 20px; font-weight: 900; letter-spacing: 1px;
+    width: 100%; max-width: 480px; padding: 16px; font-size: 19px; font-weight: 900; letter-spacing: 0.8px;
     background: linear-gradient(90deg, #ff9900, #ff4500); color: #fff; border: none;
     border-radius: 14px; cursor: pointer; box-shadow: 0 4px 20px rgba(255,85,0,0.45);
+    flex-shrink: 0;
   }
 
   /* Экран выбора бойца и экран прокачки */
   #selectScreen, #upgradeScreen {
     background: radial-gradient(circle at top, #1d182d 0%, #09090d 100%);
+    gap: 12px;
   }
-  .screen-title { font-size: 20px; font-weight: bold; color: #ffd94a; margin: 10px 0 6px; text-align: center; }
+  .screen-title { font-size: 20px; font-weight: 800; color: #ffd94a; margin: 4px 0; text-align: center; flex-shrink: 0; }
 
   .heroes-grid {
-    width: 100%; max-width: 480px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: auto 0;
+    width: 100%; max-width: 480px; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; padding-bottom: 6px; touch-action: pan-y;
   }
   .hero-select-card {
-    background: #14141d; border: 2px solid #2c2c40; border-radius: 14px;
-    padding: 12px 8px; text-align: center; cursor: pointer; transition: 0.15s;
+    background: #14141f; border: 2px solid #2c2c40; border-radius: 16px;
+    padding: 12px 8px 14px; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; text-align: center;
+    cursor: pointer; transition: 0.15s; overflow: hidden; touch-action: pan-y;
   }
   .hero-select-card.active {
     border-color: #ffc800; background: #231f33;
-    box-shadow: 0 0 14px rgba(255,200,0,0.28);
+    box-shadow: 0 0 14px rgba(255,200,0,0.3);
   }
-  .hero-name { font-size: 14px; font-weight: bold; margin-top: 4px; }
-  .hero-lvl { font-size: 12px; color: #aaa; margin-top: 2px; }
-  .hero-role { font-size: 11px; color: #7ee787; margin-top: 3px; }
+  .hero-preview-wrap {
+    width: 100%; height: 104px; display: flex; align-items: center; justify-content: center;
+    margin-bottom: 6px;
+  }
+  .hero-preview-wrap canvas { width: 98px; height: 98px; display: block; }
+  .hero-name { font-size: 15px; font-weight: 800; line-height: 1.25; color: #fff; }
+  .hero-lvl { font-size: 12px; color: #b8b8c8; margin-top: 3px; line-height: 1.2; }
+  .hero-role { font-size: 11px; color: #7ee787; margin-top: 4px; font-weight: 600; line-height: 1.2; }
 
   .heroes-tabs {
-    display: flex; gap: 8px; width: 100%; max-width: 480px; overflow-x: auto; padding: 6px 0 10px;
+    display: flex; gap: 8px; width: 100%; max-width: 480px; overflow-x: auto;
+    padding: 4px 0 8px; flex-shrink: 0; touch-action: pan-x;
   }
   .hero-tab {
-    min-width: 82px; background: #14141c; border: 2px solid #2b2b3d; border-radius: 10px;
+    min-width: 84px; background: #14141c; border: 2px solid #2b2b3d; border-radius: 10px;
     padding: 8px 6px; text-align: center; cursor: pointer; font-size: 12px; font-weight: bold;
+    flex-shrink: 0;
   }
   .hero-tab.active { border-color: #ffc800; background: #252136; color: #ffd94a; }
 
   .upgrade-panel {
     width: 100%; max-width: 480px; background: #12121b; border: 1px solid #2e2e42;
-    border-radius: 14px; padding: 14px; margin: 8px 0 auto;
+    border-radius: 14px; padding: 14px; margin-bottom: auto;
   }
   .upgrade-title { font-size: 17px; font-weight: bold; color: #ffd94a; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
   .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #20202e; }
@@ -134,12 +153,12 @@
 
   #minimap { position: absolute; top: 10px; right: 10px; width: 104px; height: 104px; border: 2px solid #ffc800; background: rgba(5,5,10,0.88); border-radius: 6px; }
 
-  .skills-pad { position: absolute; bottom: 18px; right: 16px; display: flex; gap: 10px; pointer-events: auto; align-items: flex-end; }
+  .skills-pad { position: absolute; bottom: 18px; right: 16px; display: flex; gap: 10px; pointer-events: auto; align-items: flex-end; touch-action: none; }
   .skill-btn {
     width: 58px; height: 58px; border-radius: 10px; border: 2px solid #ffc800;
     background: rgba(12,12,18,0.88); color: #fff; font-size: 24px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
+    position: relative; overflow: hidden; touch-action: none;
   }
   .skill-btn.big { width: 70px; height: 70px; font-size: 30px; border-color: #ff5500; }
   .badge {
@@ -151,7 +170,7 @@
     display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold;
   }
 
-  #joystick-zone { position: absolute; bottom: 50px; left: 10px; width: 140px; height: 140px; pointer-events: auto; }
+  #joystick-zone { position: absolute; bottom: 50px; left: 10px; width: 140px; height: 140px; pointer-events: auto; touch-action: none; }
   #joy-base { position: absolute; width: 100px; height: 100px; left: 20px; top: 20px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.2); }
   #joy-stick { position: absolute; width: 44px; height: 44px; left: 28px; top: 28px; border-radius: 50%; background: rgba(255,200,0,0.55); }
 </style>
@@ -172,7 +191,7 @@
     <div class="game-title">DUNGEON<br>ARENA 20</div>
     <div class="game-subtitle">Тёмное подземелье • 5 классов • Лут</div>
     <div class="preview-box">
-      <canvas id="homePreview" width="90" height="90"></canvas>
+      <canvas id="homePreview"></canvas>
       <div id="homeHeroName">Лучник • Ур. 1</div>
     </div>
   </div>
@@ -186,7 +205,7 @@
   </div>
 </div>
 
-<!-- 2. ОТДЕЛЬНЫЙ ЭКРАН ВЫБОРА БОЙЦА -->
+<!-- 2. ОТДЕЛЬНЫЙ ЭКРАН ВЫБОРА БОЙЦА (С ПРОКРУТКОЙ) -->
 <div id="selectScreen" class="screen">
   <div class="top-bar">
     <button class="btn-back" data-back>← Назад</button>
@@ -194,10 +213,10 @@
   </div>
   <div class="screen-title">ВЫБОР БОЙЦА</div>
   <div class="heroes-grid" id="heroesGrid"></div>
-  <button class="btn-play" id="btnConfirmSelect" style="margin-top:12px;">ВЫБРАТЬ И ВЕРНУТЬСЯ</button>
+  <button class="btn-play" id="btnConfirmSelect" style="margin-top:8px;">ВЫБРАТЬ И ВЕРНУТЬСЯ</button>
 </div>
 
-<!-- 3. ОТДЕЛЬНЫЙ ЭКРАН ПРОКАЧКИ КАЖДОГО БОЙЦА -->
+<!-- 3. ОТДЕЛЬНЫЙ ЭКРАН ПРОКАЧКИ -->
 <div id="upgradeScreen" class="screen">
   <div class="top-bar">
     <button class="btn-back" data-back>← Назад</button>
@@ -235,11 +254,11 @@
 <script>
 // === 1. КОНФИГУРАЦИЯ 5 ПЕРСОНАЖЕЙ ===
 const HERO_DEFS = [
-  { id: 'warrior', name: 'Воин',    role: 'Ближний бой', icon: '⚔️', armor: '#a82828', trim: '#c0c8d4', weapon: 'sword',  baseHp: 1200, baseAtk: 85,  baseSpd: 185, baseDef: 12, range: 70 },
-  { id: 'mage',    name: 'Маг',     role: 'Дальний урон', icon: '🧙', armor: '#2458a8', trim: '#5ec8ff', weapon: 'staff',  baseHp: 900,  baseAtk: 105, baseSpd: 195, baseDef: 6,  range: 290 },
-  { id: 'archer',  name: 'Лучник',  role: 'Скорость и лук', icon: '🏹', armor: '#1f7a3f', trim: '#a66b3a', weapon: 'bow',    baseHp: 950,  baseAtk: 90,  baseSpd: 225, baseDef: 8,  range: 340 },
-  { id: 'necro',   name: 'Некро',   role: 'Тёмная магия', icon: '💀', armor: '#5a2b7a', trim: '#c28bff', weapon: 'scythe', baseHp: 1000, baseAtk: 95,  baseSpd: 190, baseDef: 8,  range: 260 },
-  { id: 'paladin', name: 'Паладин', role: 'Защита / Танк', icon: '🛡️', armor: '#b58d1b', trim: '#f7e58d', weapon: 'mace',   baseHp: 1350, baseAtk: 75,  baseSpd: 175, baseDef: 18, range: 75 }
+  { id: 'warrior', name: 'Воин',    role: 'Ближний бой',    icon: '⚔️', armor: '#d63031', armorDark: '#8c1d1e', trim: '#dfe6e9', weapon: 'sword',  baseHp: 1200, baseAtk: 85,  baseSpd: 185, baseDef: 12, range: 70 },
+  { id: 'mage',    name: 'Маг',     role: 'Дальний урон',   icon: '🧙', armor: '#0984e3', armorDark: '#0652a8', trim: '#74b9ff', weapon: 'staff',  baseHp: 900,  baseAtk: 105, baseSpd: 195, baseDef: 6,  range: 290 },
+  { id: 'archer',  name: 'Лучник',  role: 'Скорость и лук', icon: '🏹', armor: '#00b894', armorDark: '#007a60', trim: '#d39e6a', weapon: 'bow',    baseHp: 950,  baseAtk: 90,  baseSpd: 225, baseDef: 8,  range: 340 },
+  { id: 'necro',   name: 'Некро',   role: 'Тёмная магия',   icon: '💀', armor: '#6c5ce7', armorDark: '#3f2b96', trim: '#d6c8ff', weapon: 'scythe', baseHp: 1000, baseAtk: 95,  baseSpd: 190, baseDef: 8,  range: 260 },
+  { id: 'paladin', name: 'Паладин', role: 'Защита / Танк',  icon: '🛡️', armor: '#f1c40f', armorDark: '#b38b00', trim: '#fff3a1', weapon: 'mace',   baseHp: 1350, baseAtk: 75,  baseSpd: 175, baseDef: 18, range: 75 }
 ];
 
 let save = JSON.parse(localStorage.getItem('dungeon_arena_save_v3')) || {
@@ -270,150 +289,216 @@ function getHeroStats(id) {
   };
 }
 
-// === 2. ОТРИСОВКА ПЕРСОНАЖА (УНИВЕРСАЛЬНАЯ ДЛЯ МЕНЮ И БОЯ) ===
+// === 2. МУЛЬТЯШНАЯ ОТРИСОВКА ПЕРСОНАЖЕЙ (ЧЁТКАЯ, С ОБВОДКОЙ) ===
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const mini = document.getElementById('minimap');
 const mctx = mini.getContext('2d');
 
-function drawCharacter(targetCtx, e, sx, sy, scale = 1, showHp = true) {
+function setupHiDPICanvas(c, cssW, cssH) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  c.width = cssW * dpr;
+  c.height = cssH * dpr;
+  c.style.width = cssW + 'px';
+  c.style.height = cssH + 'px';
+  const context = c.getContext('2d');
+  context.scale(dpr, dpr);
+  return context;
+}
+
+function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   const bob = e.moving ? Math.sin(e.walkPhase || 0) * 2.5 : 0;
-  const leg = e.moving ? Math.sin(e.walkPhase || 0) * 5.5 : 0;
-  const armSwing = e.moving ? Math.cos(e.walkPhase || 0) * 3 : 0;
+  const leg = e.moving ? Math.sin(e.walkPhase || 0) * 5.2 : 0;
+  const armSwing = e.moving ? Math.cos(e.walkPhase || 0) * 2.5 : 0;
+  const outline = '#121018';
 
-  targetCtx.save();
-  targetCtx.translate(sx, sy);
-  targetCtx.scale(scale, scale);
+  c.save();
+  c.translate(sx, sy);
+  c.scale(scale, scale);
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
 
-  // Тень
-  targetCtx.fillStyle = 'rgba(0,0,0,0.55)';
-  targetCtx.beginPath(); targetCtx.ellipse(0, 16, 13, 5.5, 0, 0, Math.PI * 2); targetCtx.fill();
+  // Мягкая тень на земле
+  c.fillStyle = 'rgba(0,0,0,0.45)';
+  c.beginPath(); c.ellipse(0, 17, 14, 5.5, 0, 0, Math.PI * 2); c.fill();
 
-  // Ноги и сапоги
-  targetCtx.fillStyle = '#181a21';
-  targetCtx.fillRect(-7, 6 + leg * 0.45, 5, 9);
-  targetCtx.fillRect(2, 6 - leg * 0.45, 5, 9);
-  targetCtx.fillStyle = '#4a3525';
-  targetCtx.fillRect(-8, 12 + leg * 0.45, 6, 4);
-  targetCtx.fillRect(2, 12 - leg * 0.45, 6, 4);
+  // Плащ с плавными краями
+  c.fillStyle = e.armorDark || '#2d2d3d';
+  c.strokeStyle = outline; c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(-10, -4 + bob);
+  c.quadraticCurveTo(-15, 6 + bob, -13, 14 + bob);
+  c.quadraticCurveTo(0, 17 + bob, 13, 14 + bob);
+  c.quadraticCurveTo(15, 6 + bob, 10, -4 + bob);
+  c.closePath();
+  c.fill(); c.stroke();
 
-  // Плащ
-  targetCtx.fillStyle = e.heroId === 'warrior' ? '#5e1414' : e.heroId === 'paladin' ? '#8c6d14' : e.armor;
-  targetCtx.beginPath();
-  targetCtx.moveTo(-10, -5 + bob);
-  targetCtx.lineTo(10, -5 + bob);
-  targetCtx.lineTo(14 + (e.moving ? Math.sin(e.walkPhase || 0) * 2 : 0), 13 + bob);
-  targetCtx.lineTo(-14 + (e.moving ? Math.sin(e.walkPhase || 0) * 2 : 0), 13 + bob);
-  targetCtx.closePath(); targetCtx.fill();
+  // Ботинки
+  c.fillStyle = '#4e342e';
+  c.beginPath(); c.roundRect(-8.5, 9 + leg * 0.45, 7, 7.5, 3); c.fill(); c.stroke();
+  c.beginPath(); c.roundRect(1.5, 9 - leg * 0.45, 7, 7.5, 3); c.fill(); c.stroke();
 
-  // Торс / Кираса
-  targetCtx.fillStyle = e.slow > 0 ? '#2b6cb0' : e.armor;
-  targetCtx.fillRect(-9, -7 + bob, 18, 15);
-  targetCtx.fillStyle = 'rgba(255,255,255,0.12)';
-  targetCtx.fillRect(-7, -6 + bob, 6, 12);
-  targetCtx.fillStyle = '#2d1e14';
-  targetCtx.fillRect(-9, 3 + bob, 18, 3);
-  targetCtx.fillStyle = '#ffd94a';
-  targetCtx.fillRect(-2, 2.5 + bob, 4, 4);
+  // Тело / Мультяшная броня
+  c.fillStyle = e.slow > 0 ? '#2b6cb0' : e.armor;
+  c.beginPath(); c.roundRect(-10.5, -6 + bob, 21, 17, 6); c.fill(); c.stroke();
 
-  // Наплечники
-  targetCtx.fillStyle = e.trim;
-  targetCtx.beginPath(); targetCtx.arc(-9, -4 + bob, 4.5, 0, Math.PI * 2); targetCtx.fill();
-  targetCtx.beginPath(); targetCtx.arc(9, -4 + bob, 4.5, 0, Math.PI * 2); targetCtx.fill();
+  // Блик на броне
+  c.fillStyle = 'rgba(255,255,255,0.22)';
+  c.beginPath(); c.roundRect(-8, -4 + bob, 6, 12, 3); c.fill();
 
-  // Вторая рука и щит
-  targetCtx.fillStyle = '#e8c4a0';
-  targetCtx.beginPath(); targetCtx.arc(-11, 2 + bob + armSwing * 0.4, 3, 0, Math.PI * 2); targetCtx.fill();
+  // Ремень с золотой пряжкой
+  c.fillStyle = '#3e2723';
+  c.beginPath(); c.roundRect(-10.5, 4 + bob, 21, 4, 1.5); c.fill(); c.stroke();
+  c.fillStyle = '#ffd94a';
+  c.beginPath(); c.roundRect(-3.5, 3.2 + bob, 7, 5.6, 1.5); c.fill(); c.stroke();
+
+  // Наплечники (круглые мультяшные)
+  c.fillStyle = e.trim;
+  c.beginPath(); c.arc(-10.5, -3 + bob, 5, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.beginPath(); c.arc(10.5, -3 + bob, 5, 0, Math.PI * 2); c.fill(); c.stroke();
+
+  // Левая рука + щит для Воина/Паладина
   if (e.heroId === 'warrior' || e.heroId === 'paladin') {
-    targetCtx.fillStyle = e.armor;
-    targetCtx.strokeStyle = e.trim; targetCtx.lineWidth = 2;
-    targetCtx.beginPath();
-    targetCtx.roundRect(-17, -4 + bob + armSwing * 0.3, 8, 13, 3);
-    targetCtx.fill(); targetCtx.stroke();
+    c.fillStyle = e.armor;
+    c.strokeStyle = outline; c.lineWidth = 2;
+    c.beginPath(); c.roundRect(-18.5, -4 + bob + armSwing * 0.3, 10, 14, 4); c.fill(); c.stroke();
+    c.fillStyle = e.trim;
+    c.beginPath(); c.roundRect(-16, -1.5 + bob + armSwing * 0.3, 5, 9, 2); c.fill();
+  } else {
+    c.fillStyle = '#f6d1b1';
+    c.beginPath(); c.arc(-11.5, 2.5 + bob + armSwing * 0.4, 3.6, 0, Math.PI * 2); c.fill(); c.stroke();
   }
 
-  // Голова и глаза
-  targetCtx.fillStyle = e.heroId === 'necro' ? '#d8d2e1' : '#e8c4a0';
-  targetCtx.beginPath(); targetCtx.arc(0, -12 + bob, 7.5, 0, Math.PI * 2); targetCtx.fill();
-  const eyeX = Math.cos(e.aimAngle || 0) * 2;
-  targetCtx.fillStyle = e.heroId === 'necro' ? '#ff3366' : e.heroId === 'mage' ? '#40d4ff' : '#111';
-  targetCtx.fillRect(-3.5 + eyeX, -13 + bob, 2, 2.5);
-  targetCtx.fillRect(1.5 + eyeX, -13 + bob, 2, 2.5);
+  // Голова (круглая, крупная — мультяшные пропорции)
+  c.fillStyle = e.heroId === 'necro' ? '#dcd6e8' : '#f6d1b1';
+  c.strokeStyle = outline; c.lineWidth = 2;
+  c.beginPath(); c.arc(0, -13 + bob, 9.5, 0, Math.PI * 2); c.fill(); c.stroke();
 
-  // Головные уборы
+  // Румянец (кроме некроманта)
+  if (e.heroId !== 'necro') {
+    c.fillStyle = 'rgba(255,110,110,0.32)';
+    c.beginPath(); c.ellipse(-5, -10.5 + bob, 2.2, 1.3, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(5, -10.5 + bob, 2.2, 1.3, 0, 0, Math.PI * 2); c.fill();
+  }
+
+  // Большие мультяшные глаза
+  const eyeX = Math.cos(e.aimAngle || 0) * 1.6;
+  const eyeColor = e.heroId === 'necro' ? '#ff2a6d' : e.heroId === 'mage' ? '#00d2ff' : '#181822';
+  c.fillStyle = eyeColor;
+  c.beginPath(); c.ellipse(-3.4 + eyeX, -12.5 + bob, 2.1, 2.8, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(3.4 + eyeX, -12.5 + bob, 2.1, 2.8, 0, 0, Math.PI * 2); c.fill();
+  // Блики в глазах
+  c.fillStyle = '#fff';
+  c.beginPath(); c.arc(-4 + eyeX, -13.5 + bob, 0.9, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(2.8 + eyeX, -13.5 + bob, 0.9, 0, Math.PI * 2); c.fill();
+
+  // Головные уборы (скруглённые, объёмные)
+  c.strokeStyle = outline; c.lineWidth = 2;
   if (e.heroId === 'warrior') {
-    targetCtx.fillStyle = '#9aa6b5';
-    targetCtx.beginPath(); targetCtx.arc(0, -13 + bob, 8.5, Math.PI, 0); targetCtx.fill();
-    targetCtx.fillRect(-8.5, -13 + bob, 17, 3);
-    targetCtx.fillStyle = '#e74c3c';
-    targetCtx.fillRect(-2, -23 + bob, 4, 8);
+    // Гребень
+    c.fillStyle = '#ff4757';
+    c.beginPath(); c.roundRect(-2.5, -27 + bob, 5, 9, 2.5); c.fill(); c.stroke();
+    // Шлем
+    c.fillStyle = '#b2bec3';
+    c.beginPath(); c.arc(0, -14.5 + bob, 10, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#dfe6e9';
+    c.beginPath(); c.roundRect(-10.5, -16 + bob, 21, 4, 2); c.fill(); c.stroke();
   } else if (e.heroId === 'paladin') {
-    targetCtx.fillStyle = '#f7e58d';
-    targetCtx.beginPath(); targetCtx.arc(0, -13 + bob, 8.5, Math.PI, 0); targetCtx.fill();
-    targetCtx.fillRect(-8.5, -13 + bob, 17, 3.5);
-    targetCtx.fillStyle = '#fff3b0';
-    targetCtx.beginPath(); targetCtx.moveTo(-8, -14 + bob); targetCtx.lineTo(-13, -22 + bob); targetCtx.lineTo(-5, -17 + bob); targetCtx.fill();
-    targetCtx.beginPath(); targetCtx.moveTo(8, -14 + bob); targetCtx.lineTo(13, -22 + bob); targetCtx.lineTo(5, -17 + bob); targetCtx.fill();
+    // Крылья на шлеме
+    c.fillStyle = '#fff6b8';
+    c.beginPath(); c.moveTo(-8, -16 + bob); c.quadraticCurveTo(-16, -24 + bob, -10, -26 + bob); c.lineTo(-5, -19 + bob); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(8, -16 + bob); c.quadraticCurveTo(16, -24 + bob, 10, -26 + bob); c.lineTo(5, -19 + bob); c.closePath(); c.fill(); c.stroke();
+    // Золотой шлем
+    c.fillStyle = '#f1c40f';
+    c.beginPath(); c.arc(0, -14.5 + bob, 10, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#ffeaa7';
+    c.beginPath(); c.roundRect(-10.5, -16 + bob, 21, 4, 2); c.fill(); c.stroke();
   } else if (e.heroId === 'mage') {
-    targetCtx.fillStyle = '#1b3f7a';
-    targetCtx.beginPath(); targetCtx.ellipse(0, -15 + bob, 12, 3.5, 0, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.beginPath();
-    targetCtx.moveTo(-8, -15 + bob); targetCtx.lineTo(2, -28 + bob); targetCtx.lineTo(8, -15 + bob);
-    targetCtx.closePath(); targetCtx.fill();
-    targetCtx.fillStyle = '#5ec8ff'; targetCtx.fillRect(-5, -17 + bob, 10, 2);
+    // Поля шляпы
+    c.fillStyle = '#0652a8';
+    c.beginPath(); c.ellipse(0, -16.5 + bob, 14.5, 4.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    // Колпак
+    c.fillStyle = '#0984e3';
+    c.beginPath();
+    c.moveTo(-9, -17 + bob);
+    c.quadraticCurveTo(-2, -31 + bob, 5, -31 + bob);
+    c.quadraticCurveTo(6, -23 + bob, 9, -17 + bob);
+    c.closePath(); c.fill(); c.stroke();
+    // Звезда на шляпе
+    c.fillStyle = '#ffeaa7';
+    c.beginPath(); c.arc(0, -20.5 + bob, 2.2, 0, Math.PI * 2); c.fill();
   } else if (e.heroId === 'necro') {
-    targetCtx.fillStyle = '#3b1854';
-    targetCtx.beginPath();
-    targetCtx.moveTo(-10, -10 + bob); targetCtx.lineTo(0, -25 + bob); targetCtx.lineTo(10, -10 + bob);
-    targetCtx.closePath(); targetCtx.fill();
+    c.fillStyle = '#3f2b96';
+    c.beginPath();
+    c.moveTo(-11, -13 + bob);
+    c.quadraticCurveTo(0, -31 + bob, 11, -13 + bob);
+    c.quadraticCurveTo(0, -18 + bob, -11, -13 + bob);
+    c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#a29bfe';
+    c.beginPath(); c.arc(0, -20 + bob, 2.2, 0, Math.PI * 2); c.fill();
   } else if (e.heroId === 'archer') {
-    targetCtx.fillStyle = '#145229';
-    targetCtx.beginPath(); targetCtx.arc(0, -13 + bob, 8.5, Math.PI * 0.9, Math.PI * 0.1); targetCtx.fill();
-    targetCtx.fillStyle = '#ffd94a';
-    targetCtx.beginPath(); targetCtx.moveTo(-6, -18 + bob); targetCtx.lineTo(-12, -24 + bob); targetCtx.lineTo(-4, -20 + bob); targetCtx.fill();
+    // Перо
+    c.fillStyle = '#ffd94a';
+    c.beginPath(); c.moveTo(-7, -20 + bob); c.quadraticCurveTo(-15, -26 + bob, -11, -28 + bob); c.quadraticCurveTo(-7, -24 + bob, -4, -20 + bob); c.fill(); c.stroke();
+    // Капюшон
+    c.fillStyle = '#009473';
+    c.beginPath(); c.arc(0, -14.5 + bob, 10, Math.PI * 0.92, Math.PI * 0.08);
+    c.quadraticCurveTo(0, -18 + bob, -10, -14 + bob); c.fill(); c.stroke();
   }
 
-  // Оружие
-  targetCtx.save();
-  targetCtx.translate(0, 1 + bob);
-  targetCtx.rotate(e.aimAngle || 0);
+  // Оружие (мультяшное, с чёткой обводкой)
+  c.save();
+  c.translate(2, 1 + bob);
+  c.rotate(e.aimAngle || 0);
   const swing = e.atkAnim > 0 ? Math.sin(e.atkAnim * 20) * 0.75 : 0;
-  targetCtx.rotate(swing);
+  c.rotate(swing);
+  c.strokeStyle = outline; c.lineWidth = 2;
 
   if (e.weapon === 'sword') {
-    targetCtx.fillStyle = '#e6eef8'; targetCtx.beginPath(); targetCtx.moveTo(10, -3); targetCtx.lineTo(28, -2); targetCtx.lineTo(32, 0); targetCtx.lineTo(28, 2); targetCtx.lineTo(10, 3); targetCtx.fill();
-    targetCtx.fillStyle = '#a4b4c4'; targetCtx.fillRect(10, -1, 18, 2);
-    targetCtx.fillStyle = '#c89d28'; targetCtx.fillRect(8, -7, 3, 14);
+    c.fillStyle = '#dfe6e9';
+    c.beginPath(); c.moveTo(9, -3.5); c.lineTo(24, -3); c.lineTo(29, 0); c.lineTo(24, 3); c.lineTo(9, 3.5); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#f1c40f';
+    c.beginPath(); c.roundRect(7, -7, 4, 14, 2); c.fill(); c.stroke();
   } else if (e.weapon === 'bow') {
-    targetCtx.strokeStyle = '#8c552c'; targetCtx.lineWidth = 3.5;
-    targetCtx.beginPath(); targetCtx.arc(8, 0, 12, -Math.PI * 0.48, Math.PI * 0.48); targetCtx.stroke();
-    targetCtx.strokeStyle = '#e6e6e6'; targetCtx.lineWidth = 1;
-    targetCtx.beginPath(); targetCtx.moveTo(9, -11); targetCtx.lineTo(e.atkAnim > 0 ? 4 : 9, 0); targetCtx.lineTo(9, 11); targetCtx.stroke();
+    c.strokeStyle = outline; c.lineWidth = 6.5;
+    c.beginPath(); c.arc(6, 0, 12.5, -Math.PI * 0.45, Math.PI * 0.45); c.stroke();
+    c.strokeStyle = '#a66b3a'; c.lineWidth = 3.5;
+    c.beginPath(); c.arc(6, 0, 12.5, -Math.PI * 0.45, Math.PI * 0.45); c.stroke();
+    c.strokeStyle = '#fff'; c.lineWidth = 1.3;
+    c.beginPath(); c.moveTo(7.5, -12); c.lineTo(e.atkAnim > 0 ? 3 : 7.5, 0); c.lineTo(7.5, 12); c.stroke();
   } else if (e.weapon === 'staff') {
-    targetCtx.fillStyle = '#5c3a1f'; targetCtx.fillRect(7, -2, 22, 4);
-    targetCtx.fillStyle = 'rgba(64,212,255,0.35)'; targetCtx.beginPath(); targetCtx.arc(30, 0, 8, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.fillStyle = '#40d4ff'; targetCtx.beginPath(); targetCtx.arc(30, 0, 4.5, 0, Math.PI * 2); targetCtx.fill();
+    c.fillStyle = '#6d4c41';
+    c.beginPath(); c.roundRect(6, -2.2, 20, 4.4, 2); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(0,210,255,0.35)';
+    c.beginPath(); c.arc(26, 0, 8.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#00d2ff';
+    c.beginPath(); c.arc(26, 0, 4.8, 0, Math.PI * 2); c.fill(); c.stroke();
   } else if (e.weapon === 'scythe') {
-    targetCtx.fillStyle = '#3b294a'; targetCtx.fillRect(7, -2, 24, 3);
-    targetCtx.fillStyle = '#d3b2ff'; targetCtx.beginPath(); targetCtx.moveTo(28, -1); targetCtx.lineTo(33, 12); targetCtx.lineTo(22, 5); targetCtx.lineTo(26, 2); targetCtx.fill();
+    c.fillStyle = '#3f2b56';
+    c.beginPath(); c.roundRect(6, -2, 21, 4, 2); c.fill(); c.stroke();
+    c.fillStyle = '#d6c8ff';
+    c.beginPath(); c.moveTo(24, -1.5); c.quadraticCurveTo(32, 3, 29, 12); c.quadraticCurveTo(22, 6, 20, 2); c.closePath(); c.fill(); c.stroke();
   } else if (e.weapon === 'mace') {
-    targetCtx.fillStyle = '#6b4a24'; targetCtx.fillRect(7, -2, 18, 4);
-    targetCtx.fillStyle = '#f7e58d'; targetCtx.beginPath(); targetCtx.arc(26, 0, 6.5, 0, Math.PI * 2); targetCtx.fill();
-    targetCtx.strokeStyle = '#b58d1b'; targetCtx.lineWidth = 1.5; targetCtx.stroke();
+    c.fillStyle = '#795548';
+    c.beginPath(); c.roundRect(6, -2.2, 16, 4.4, 2); c.fill(); c.stroke();
+    c.fillStyle = '#f1c40f';
+    c.beginPath(); c.arc(23, 0, 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#fff3a1';
+    c.beginPath(); c.arc(21.5, -1.5, 2, 0, Math.PI * 2); c.fill();
   }
-  targetCtx.restore();
+  c.restore();
 
   if (showHp) {
     const bw = 38;
-    targetCtx.fillStyle = 'rgba(0,0,0,0.85)'; targetCtx.fillRect(-bw/2 - 1, -34 + bob, bw + 2, 7);
-    targetCtx.fillStyle = e === player ? '#2ecc71' : '#e74c3c';
-    targetCtx.fillRect(-bw/2, -33 + bob, bw * Math.max(0, e.hp / e.maxHp), 5);
+    c.fillStyle = 'rgba(0,0,0,0.85)'; c.fillRect(-bw/2 - 1, -36 + bob, bw + 2, 7);
+    c.fillStyle = e === player ? '#2ecc71' : '#e74c3c';
+    c.fillRect(-bw/2, -35 + bob, bw * Math.max(0, e.hp / e.maxHp), 5);
   }
 
-  targetCtx.restore();
+  c.restore();
 }
 
-// === 3. АНИМИРОВАННЫЙ ПРИВЕТСТВЕННЫЙ ФОН МЕНЮ ===
+// === 3. АНИМИРОВАННЫЙ ФОН МЕНЮ ===
 const menuBg = document.getElementById('menuBg');
 const mbCtx = menuBg.getContext('2d');
 let particles = [];
@@ -426,33 +511,23 @@ window.addEventListener('resize', resize); resize();
 
 for (let i = 0; i < 42; i++) {
   particles.push({
-    x: Math.random() * window.innerWidth,
-    y: Math.random() * window.innerHeight,
-    r: 1.5 + Math.random() * 2.5,
-    vy: -18 - Math.random() * 35,
-    vx: (Math.random() - 0.5) * 14,
-    color: Math.random() < 0.65 ? '#ff9d2e' : '#7b5cff',
-    alpha: 0.25 + Math.random() * 0.6
+    x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+    r: 1.5 + Math.random() * 2.5, vy: -18 - Math.random() * 35, vx: (Math.random() - 0.5) * 14,
+    color: Math.random() < 0.65 ? '#ff9d2e' : '#7b5cff', alpha: 0.25 + Math.random() * 0.6
   });
 }
 
 function animateMenuBg() {
   if (!playing) {
     mbCtx.clearRect(0, 0, menuBg.width, menuBg.height);
-    // Сетка подземелья на фоне
-    mbCtx.strokeStyle = 'rgba(130, 95, 200, 0.08)';
-    mbCtx.lineWidth = 1;
+    mbCtx.strokeStyle = 'rgba(130, 95, 200, 0.08)'; mbCtx.lineWidth = 1;
     const step = 48;
     for (let x = 0; x < menuBg.width; x += step) { mbCtx.beginPath(); mbCtx.moveTo(x, 0); mbCtx.lineTo(x, menuBg.height); mbCtx.stroke(); }
     for (let y = 0; y < menuBg.height; y += step) { mbCtx.beginPath(); mbCtx.moveTo(0, y); mbCtx.lineTo(menuBg.width, y); mbCtx.stroke(); }
-
-    // Парящие частицы
     particles.forEach(p => {
-      p.y += p.vy * 0.016;
-      p.x += p.vx * 0.016;
+      p.y += p.vy * 0.016; p.x += p.vx * 0.016;
       if (p.y < -10) { p.y = menuBg.height + 10; p.x = Math.random() * menuBg.width; }
-      mbCtx.globalAlpha = p.alpha;
-      mbCtx.fillStyle = p.color;
+      mbCtx.globalAlpha = p.alpha; mbCtx.fillStyle = p.color;
       mbCtx.beginPath(); mbCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); mbCtx.fill();
     });
     mbCtx.globalAlpha = 1;
@@ -460,7 +535,7 @@ function animateMenuBg() {
   requestAnimationFrame(animateMenuBg);
 }
 
-// === 4. НАВИГАЦИЯ ПО ЭКРАНАМ МЕНЮ ===
+// === 4. НАВИГАЦИЯ ПО ЭКРАНАМ ===
 function updateGold() {
   document.querySelectorAll('.goldDisplay').forEach(el => el.textContent = save.gold);
 }
@@ -479,9 +554,9 @@ function renderHome() {
   const st = getHeroStats(save.selected);
   document.getElementById('homeHeroName').textContent = `${st.name} • Ур. ${st.lvl}`;
   const hp = document.getElementById('homePreview');
-  const hctx = hp.getContext('2d');
-  hctx.clearRect(0, 0, hp.width, hp.height);
-  drawCharacter(hctx, { ...st, heroId: st.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0 }, 45, 52, 1.55, false);
+  const hctx = setupHiDPICanvas(hp, 112, 112);
+  hctx.clearRect(0, 0, 112, 112);
+  drawCharacter(hctx, { ...st, heroId: st.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0 }, 52, 68, 1.75, false);
 }
 
 function renderSelect() {
@@ -492,13 +567,13 @@ function renderSelect() {
     const card = document.createElement('div');
     card.className = 'hero-select-card' + (save.selected === h.id ? ' active' : '');
     card.innerHTML = `
-      <canvas width="70" height="70"></canvas>
+      <div class="hero-preview-wrap"><canvas></canvas></div>
       <div class="hero-name">${h.name}</div>
       <div class="hero-lvl">Ур. ${st.lvl}</div>
       <div class="hero-role">${h.role}</div>
     `;
-    const cctx = card.querySelector('canvas').getContext('2d');
-    drawCharacter(cctx, { ...h, heroId: h.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0 }, 35, 42, 1.15, false);
+    const cctx = setupHiDPICanvas(card.querySelector('canvas'), 98, 98);
+    drawCharacter(cctx, { ...h, heroId: h.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0 }, 46, 62, 1.5, false);
     card.onclick = () => { save.selected = h.id; upgradeTarget = h.id; saveGame(); renderSelect(); };
     grid.appendChild(card);
   });
@@ -549,7 +624,7 @@ document.getElementById('openUpgrade').onclick = () => { upgradeTarget = save.se
 document.getElementById('btnConfirmSelect').onclick = () => showScreen('homeScreen');
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => showScreen('homeScreen'));
 
-// === 5. ИГРОВОЙ ДВИЖОК (20 БОЙЦОВ, ТЁМНАЯ КАРТА, ЛУТ) ===
+// === 5. ИГРОВОЙ ДВИЖОК ===
 const WORLD = 2000;
 let playing = false;
 let entities = [], projectiles = [], texts = [], walls = [], pickups = [];
@@ -574,8 +649,7 @@ function spawnPickup(type) {
     type: type || (Math.random() < 0.55 ? 'hp' : 'freeze'),
     x: 120 + Math.random() * (WORLD - 240),
     y: 120 + Math.random() * (WORLD - 240),
-    r: 14,
-    pulse: Math.random() * Math.PI * 2
+    r: 14, pulse: Math.random() * Math.PI * 2
   });
 }
 
@@ -586,7 +660,6 @@ function startGame() {
   generateWalls();
   entities = []; projectiles = []; texts = []; pickups = [];
   runGold = 0; potCharges = 1; freezeCharges = 1; skill2Cd = 0; pickupTimer = 0;
-
   for (let i = 0; i < 10; i++) spawnPickup();
 
   const pStats = getHeroStats(save.selected);
@@ -603,7 +676,7 @@ function startGame() {
       id: 'bot_' + i, isBot: true, heroId: def.id,
       x: 150 + Math.random() * (WORLD - 300),
       y: 150 + Math.random() * (WORLD - 300),
-      r: 17, armor: def.armor, trim: def.trim, weapon: def.weapon,
+      r: 17, armor: def.armor, armorDark: def.armorDark, trim: def.trim, weapon: def.weapon,
       maxHp: def.baseHp * 0.78, hp: def.baseHp * 0.78,
       atk: def.baseAtk * 0.58, spd: def.baseSpd * 0.72, def: def.baseDef,
       range: def.range, slow: 0, atkCd: Math.random() * 1.4, alive: true,
@@ -611,14 +684,11 @@ function startGame() {
     });
   }
 
-  playing = true;
-  lastTime = performance.now();
+  playing = true; lastTime = performance.now();
   requestAnimationFrame(loop);
 }
 
-function addText(x, y, text, color) {
-  texts.push({ x, y, text, color, life: 0.95, vy: -45 });
-}
+function addText(x, y, text, color) { texts.push({ x, y, text, color, life: 0.95, vy: -45 }); }
 
 function castPrimary(attacker, tx, ty) {
   const dx = tx - attacker.x, dy = ty - attacker.y;
@@ -630,9 +700,7 @@ function castPrimary(attacker, tx, ty) {
   if (attacker.range < 100) {
     entities.forEach(e => {
       if (!e.alive || e === attacker) return;
-      if (Math.hypot(e.x - attacker.x, e.y - attacker.y) <= attacker.range + 35) {
-        dealDamage(attacker, e, attacker.atk);
-      }
+      if (Math.hypot(e.x - attacker.x, e.y - attacker.y) <= attacker.range + 35) dealDamage(attacker, e, attacker.atk);
     });
     addText(attacker.x + nx * 24, attacker.y + ny * 24, '⚔', '#fff');
   } else {
@@ -640,8 +708,7 @@ function castPrimary(attacker, tx, ty) {
       owner: attacker, x: attacker.x + nx * 20, y: attacker.y + ny * 20,
       vx: nx * 560, vy: ny * 560, r: 6, dmg: attacker.atk,
       color: attacker.isBot ? '#ff5555' : (attacker.heroId === 'archer' ? '#a6ff7a' : '#40d4ff'),
-      arrow: attacker.heroId === 'archer',
-      angle: attacker.aimAngle, life: 0.9, slow: false
+      arrow: attacker.heroId === 'archer', angle: attacker.aimAngle, life: 0.9, slow: false
     });
   }
 }
@@ -671,8 +738,7 @@ function loop(now) {
   if (!playing) return;
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
-  update(dt);
-  draw();
+  update(dt); draw();
   requestAnimationFrame(loop);
 }
 
@@ -685,10 +751,7 @@ function update(dt) {
   document.getElementById('freezeCount').textContent = freezeCharges;
 
   pickupTimer += dt;
-  if (pickupTimer >= 6) {
-    pickupTimer = 0;
-    if (pickups.length < 14) spawnPickup();
-  }
+  if (pickupTimer >= 6) { pickupTimer = 0; if (pickups.length < 14) spawnPickup(); }
   pickups.forEach(pk => pk.pulse += dt * 4);
 
   if (player.alive) {
@@ -700,22 +763,17 @@ function update(dt) {
       player.x = Math.max(24, Math.min(WORLD - 24, player.x + joy.x * spd * dt));
       player.y = Math.max(24, Math.min(WORLD - 24, player.y + joy.y * spd * dt));
       player.aimAngle = Math.atan2(joy.y, joy.x);
-      player.walkPhase += dt * 14;
-      player.moving = true;
-    } else {
-      player.moving = false;
-    }
+      player.walkPhase += dt * 14; player.moving = true;
+    } else { player.moving = false; }
 
     for (let i = pickups.length - 1; i >= 0; i--) {
       const pk = pickups[i];
       if (Math.hypot(player.x - pk.x, player.y - pk.y) < player.r + pk.r + 6) {
         if (pk.type === 'hp') {
-          player.hp = Math.min(player.maxHp, player.hp + 250);
-          potCharges++;
+          player.hp = Math.min(player.maxHp, player.hp + 250); potCharges++;
           addText(pk.x, pk.y - 16, '+250 HP / +1🧪', '#2ecc71');
         } else {
-          freezeCharges++;
-          skill2Cd = 0;
+          freezeCharges++; skill2Cd = 0;
           addText(pk.x, pk.y - 16, '+1 ❄️ ЗАМОРОЗКА', '#40d4ff');
         }
         pickups.splice(i, 1);
@@ -748,12 +806,9 @@ function update(dt) {
         e.x = Math.max(24, Math.min(WORLD - 24, e.x + dx * spd * dt));
         e.y = Math.max(24, Math.min(WORLD - 24, e.y + dy * spd * dt));
         e.walkPhase += dt * 12; e.moving = true;
-      } else {
-        e.moving = false;
-      }
+      } else { e.moving = false; }
       if (e.atkCd <= 0 && best <= e.range + 20) {
-        castPrimary(e, target.x, target.y);
-        e.atkCd = 1.05 + Math.random() * 0.6;
+        castPrimary(e, target.x, target.y); e.atkCd = 1.05 + Math.random() * 0.6;
       }
     } else {
       e.wanderT -= dt;
@@ -763,8 +818,7 @@ function update(dt) {
       }
       e.x = Math.max(24, Math.min(WORLD - 24, e.x + e.vx * spd * 0.55 * dt));
       e.y = Math.max(24, Math.min(WORLD - 24, e.y + e.vy * spd * 0.55 * dt));
-      e.aimAngle = Math.atan2(e.vy, e.vx);
-      e.walkPhase += dt * 9; e.moving = true;
+      e.aimAngle = Math.atan2(e.vy, e.vx); e.walkPhase += dt * 9; e.moving = true;
     }
   });
 
@@ -784,8 +838,7 @@ function update(dt) {
   }
 
   for (let i = texts.length - 1; i >= 0; i--) {
-    const t = texts[i];
-    t.y += t.vy * dt; t.life -= dt;
+    const t = texts[i]; t.y += t.vy * dt; t.life -= dt;
     if (t.life <= 0) texts.splice(i, 1);
   }
 
@@ -801,30 +854,17 @@ function draw() {
   const camX = player.x - canvas.width / 2;
   const camY = player.y - canvas.height / 2;
 
-  ctx.fillStyle = '#090a0f';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.strokeStyle = '#151822';
-  ctx.lineWidth = 1.5;
+  ctx.fillStyle = '#090a0f'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#151822'; ctx.lineWidth = 1.5;
   const step = 64;
   const startX = -((camX % step) + step) % step;
   const startY = -((camY % step) + step) % step;
-  for (let x = startX; x < canvas.width; x += step) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-  }
-  for (let y = startY; y < canvas.height; y += step) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-  }
+  for (let x = startX; x < canvas.width; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+  for (let y = startY; y < canvas.height; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
 
-  ctx.strokeStyle = '#992222'; ctx.lineWidth = 5;
-  ctx.strokeRect(-camX, -camY, WORLD, WORLD);
-
-  ctx.fillStyle = '#101218';
-  ctx.strokeStyle = '#252936'; ctx.lineWidth = 2;
-  walls.forEach(w => {
-    ctx.fillRect(w.x - camX, w.y - camY, w.w, w.h);
-    ctx.strokeRect(w.x - camX, w.y - camY, w.w, w.h);
-  });
+  ctx.strokeStyle = '#992222'; ctx.lineWidth = 5; ctx.strokeRect(-camX, -camY, WORLD, WORLD);
+  ctx.fillStyle = '#101218'; ctx.strokeStyle = '#252936'; ctx.lineWidth = 2;
+  walls.forEach(w => { ctx.fillRect(w.x - camX, w.y - camY, w.w, w.h); ctx.strokeRect(w.x - camX, w.y - camY, w.w, w.h); });
 
   pickups.forEach(pk => {
     const sx = pk.x - camX, sy = pk.y - camY;
@@ -835,22 +875,13 @@ function draw() {
     ctx.fillText(pk.type === 'hp' ? '❤️' : '❄️', sx, sy);
   });
 
-  entities.forEach(e => {
-    if (!e.alive) return;
-    drawCharacter(ctx, e, e.x - camX, e.y - camY, 1, true);
-  });
+  entities.forEach(e => { if (e.alive) drawCharacter(ctx, e, e.x - camX, e.y - camY, 1, true); });
 
   projectiles.forEach(p => {
     const sx = p.x - camX, sy = p.y - camY;
-    ctx.save();
-    ctx.translate(sx, sy); ctx.rotate(p.angle);
-    if (p.arrow) {
-      ctx.fillStyle = '#e8d2a6'; ctx.fillRect(-10, -1.5, 18, 3);
-      ctx.fillStyle = '#99ffcc'; ctx.fillRect(6, -3, 5, 6);
-    } else {
-      ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
-    }
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(p.angle);
+    if (p.arrow) { ctx.fillStyle = '#e8d2a6'; ctx.fillRect(-10, -1.5, 18, 3); ctx.fillStyle = '#99ffcc'; ctx.fillRect(6, -3, 5, 6); }
+    else { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   });
 
@@ -860,22 +891,13 @@ function draw() {
   });
 
   const grad = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 110, canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.65);
-  grad.addColorStop(0, 'rgba(0,0,0,0)');
-  grad.addColorStop(1, 'rgba(0,0,0,0.72)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,0.72)');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   mctx.clearRect(0, 0, mini.width, mini.height);
   const scale = mini.width / WORLD;
-  pickups.forEach(pk => {
-    mctx.fillStyle = pk.type === 'hp' ? '#ff44aa' : '#33ccff';
-    mctx.fillRect(pk.x * scale - 1.5, pk.y * scale - 1.5, 3, 3);
-  });
-  entities.forEach(e => {
-    if (!e.alive) return;
-    mctx.fillStyle = e === player ? '#00ff88' : '#ff4444';
-    mctx.fillRect(e.x * scale - 2, e.y * scale - 2, e === player ? 5 : 3, e === player ? 5 : 3);
-  });
+  pickups.forEach(pk => { mctx.fillStyle = pk.type === 'hp' ? '#ff44aa' : '#33ccff'; mctx.fillRect(pk.x * scale - 1.5, pk.y * scale - 1.5, 3, 3); });
+  entities.forEach(e => { if (e.alive) { mctx.fillStyle = e === player ? '#00ff88' : '#ff4444'; mctx.fillRect(e.x * scale - 2, e.y * scale - 2, e === player ? 5 : 3, e === player ? 5 : 3); } });
 }
 
 // === 6. УПРАВЛЕНИЕ ===
@@ -886,38 +908,27 @@ document.getElementById('btnSkill1').addEventListener('touchstart', e => {
   e.preventDefault();
   if (!player.alive || player.atkCd > 0) return;
   let target = null, best = 9999;
-  entities.forEach(o => {
-    if (!o.alive || o === player) return;
-    const d = Math.hypot(o.x - player.x, o.y - player.y);
-    if (d < best) { best = d; target = o; }
-  });
+  entities.forEach(o => { if (!o.alive || o === player) return; const d = Math.hypot(o.x - player.x, o.y - player.y); if (d < best) { best = d; target = o; } });
   const tx = target ? target.x : player.x + Math.cos(player.aimAngle) * 120;
   const ty = target ? target.y : player.y + Math.sin(player.aimAngle) * 120;
-  castPrimary(player, tx, ty);
-  player.atkCd = 0.28;
+  castPrimary(player, tx, ty); player.atkCd = 0.28;
 });
 
 document.getElementById('btnSkill2').addEventListener('touchstart', e => {
   e.preventDefault();
   if (!player.alive || (skill2Cd > 0 && freezeCharges <= 0) || player.mp < 100) return;
   if (freezeCharges > 0) freezeCharges--;
-  player.mp -= 100;
-  skill2Cd = 4;
+  player.mp -= 100; skill2Cd = 4;
   for (let i = 0; i < 10; i++) {
     const a = (Math.PI * 2 / 10) * i;
-    projectiles.push({
-      owner: player, x: player.x, y: player.y,
-      vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 8,
-      dmg: player.atk * 1.15, color: '#33bbff', angle: a, arrow: false, life: 0.75, slow: true
-    });
+    projectiles.push({ owner: player, x: player.x, y: player.y, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 8, dmg: player.atk * 1.15, color: '#33bbff', angle: a, arrow: false, life: 0.75, slow: true });
   }
 });
 
 document.getElementById('btnPot').addEventListener('touchstart', e => {
   e.preventDefault();
   if (!player.alive || potCharges <= 0) return;
-  potCharges--;
-  player.hp = Math.min(player.maxHp, player.hp + 350);
+  potCharges--; player.hp = Math.min(player.maxHp, player.hp + 350);
   addText(player.x, player.y - 26, '+350 HP', '#2ecc71');
 });
 
@@ -928,18 +939,14 @@ function handleJoy(e) {
   const rect = joyZone.getBoundingClientRect();
   const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
   let dx = t.clientX - cx, dy = t.clientY - cy;
-  const d = Math.hypot(dx, dy);
-  const max = 38;
+  const d = Math.hypot(dx, dy); const max = 38;
   if (d > max) { dx = (dx / d) * max; dy = (dy / d) * max; }
   joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
   joy.x = dx / max; joy.y = dy / max; joy.active = true;
 }
 joyZone.addEventListener('touchstart', e => { e.preventDefault(); handleJoy(e); });
 joyZone.addEventListener('touchmove', e => { e.preventDefault(); handleJoy(e); });
-joyZone.addEventListener('touchend', () => {
-  joy.active = false; joy.x = 0; joy.y = 0;
-  joyStick.style.transform = `translate(0px, 0px)`;
-});
+joyZone.addEventListener('touchend', () => { joy.active = false; joy.x = 0; joy.y = 0; joyStick.style.transform = `translate(0px, 0px)`; });
 
 showScreen('homeScreen');
 animateMenuBg();
