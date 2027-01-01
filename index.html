@@ -382,13 +382,22 @@
 </div>
 
 <script>
-// === 0. MP3 МУЗЫКА (МЕНЮ + БОЙ) И SFX ===
+// === 0. MP3 МУЗЫКА (МЕНЮ + БОЙ), SFX И ВИБРАЦИЯ ===
 const menuMusic = document.getElementById('menuMusic');
 const battleMusic = document.getElementById('battleMusic');
 const btnMusic = document.getElementById('btnMusic');
 let musicEnabled = true;
 let audioCtx = null;
 let playing = false;
+let lastVibTime = 0;
+
+function vibrateHit(pattern) {
+  if (!navigator.vibrate) return;
+  const now = performance.now();
+  if (now - lastVibTime < 75) return;
+  lastVibTime = now;
+  try { navigator.vibrate(pattern); } catch (_) {}
+}
 
 function syncMusic() {
   if (!musicEnabled) {
@@ -428,6 +437,13 @@ function playSfx(type) {
     gain.gain.setValueAtTime(0.07, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
     osc.start(now); osc.stop(now + 0.08);
+  } else if (type === 'hit') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(290, now);
+    osc.frequency.exponentialRampToValueAtTime(95, now + 0.07);
+    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    osc.start(now); osc.stop(now + 0.07);
   } else if (type === 'pickup') {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(580, now);
@@ -484,7 +500,7 @@ function getHeroStats(id) {
   };
 }
 
-// === 2. ОТРИСОВКА ИКОНОК И НОВОГОДНИХ ПЕРСОНАЖЕЙ ===
+// === 2. ОТРИСОВКА ИКОНОК И МУЛЬТЯШНЫХ ПЕРСОНАЖЕЙ ===
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const mini = document.getElementById('minimap');
@@ -538,95 +554,145 @@ function drawSnowflakeIcon(c, radius = 12) {
   fCtx.translate(17, 17); drawSnowflakeIcon(fCtx, 11.5);
 })();
 
-function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
-  const bob = e.moving ? Math.sin(e.walkPhase || 0) * 2.2 : 0;
-  const leg = e.moving ? Math.sin(e.walkPhase || 0) * 4.2 : 0;
-  const outline = '#1b1029';
+function drawToonEyes(c, lx, y, scaleX = 1, scaleY = 1) {
+  c.save();
+  c.fillStyle = '#140924';
+  [-4.6, 4.6].forEach(ox => {
+    c.beginPath();
+    c.ellipse(ox + lx, y, 2.8 * scaleX, 3.6 * scaleY, 0, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.arc(ox + lx - 0.9, y - 1.3, 1.35, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#140924';
+  });
+  c.restore();
+}
 
-  c.save(); c.translate(sx, sy); c.scale(scale, scale);
+function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
+  const bob = e.moving ? Math.sin(e.walkPhase || 0) * 2.8 : Math.sin((animClock || 0) * 3.5) * 0.8;
+  const squash = e.atkAnim > 0 ? 1 + Math.sin(e.atkAnim * 25) * 0.14 : (e.moving ? 1 + Math.cos(e.walkPhase || 0) * 0.05 : 1);
+  const stretch = 2 - squash;
+  const hitFlash = (e.hitFlash || 0) > 0;
+  const outline = '#1b0d2e';
+
+  c.save(); c.translate(sx, sy); c.scale(scale * squash, scale * stretch);
   c.lineJoin = 'round'; c.lineCap = 'round';
 
-  c.fillStyle = 'rgba(20, 42, 72, 0.25)';
-  c.beginPath(); c.ellipse(0, 20, 17, 6.2, 0, 0, Math.PI * 2); c.fill();
+  // Мягкая тень на снегу
+  c.fillStyle = 'rgba(28, 56, 94, 0.25)';
+  c.beginPath(); c.ellipse(0, 21, 18.5, 6.8, 0, 0, Math.PI * 2); c.fill();
 
-  c.fillStyle = '#3d1e0c'; c.strokeStyle = outline; c.lineWidth = 2.3;
-  c.beginPath(); c.roundRect(-11.5, 11.5 + leg * 0.35, 9.5, 9, 4); c.fill(); c.stroke();
-  c.beginPath(); c.roundRect(2, 11.5 - leg * 0.35, 9.5, 9, 4); c.fill(); c.stroke();
+  // Пухлые сапожки
+  c.fillStyle = '#3b1c0e'; c.strokeStyle = outline; c.lineWidth = 2.6;
+  c.beginPath(); c.roundRect(-13, 11.5 + bob * 0.3, 11, 9.5, 5); c.fill(); c.stroke();
+  c.beginPath(); c.roundRect(2, 11.5 - bob * 0.3, 11, 9.5, 5); c.fill(); c.stroke();
+
+  const lx = Math.cos(e.aimAngle || 0) * 2.1;
 
   if (e.heroId === 'snowman') {
-    c.fillStyle = '#eef8ff';
-    c.beginPath(); c.arc(0, 6 + bob, 14.5, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.beginPath(); c.arc(0, -11.5 + bob, 11.2, 0, Math.PI * 2); c.fill(); c.stroke();
+    // Мультяшный Снеговик
+    c.fillStyle = hitFlash ? '#fff3a1' : '#f4fbff';
+    c.beginPath(); c.arc(0, 7 + bob, 16.2, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.arc(0, -11.5 + bob, 13.2, 0, Math.PI * 2); c.fill(); c.stroke();
 
-    c.fillStyle = '#e63946';
-    c.beginPath(); c.roundRect(-12, -3.5 + bob, 24, 6.5, 3); c.fill(); c.stroke();
+    // Блик на снегу
+    c.fillStyle = 'rgba(255,255,255,0.85)';
+    c.beginPath(); c.ellipse(-6, 2 + bob, 4, 7, -0.3, 0, Math.PI * 2); c.fill();
 
-    c.fillStyle = '#1b1029';
-    c.beginPath(); c.arc(0, 4 + bob, 2.1, 0, Math.PI * 2); c.arc(0, 10 + bob, 2.1, 0, Math.PI * 2); c.fill();
+    // Шарф
+    c.fillStyle = '#ff3b4e';
+    c.beginPath(); c.roundRect(-14, -4 + bob, 28, 7.5, 4); c.fill(); c.stroke();
 
-    const lx = Math.cos(e.aimAngle || 0) * 2;
-    c.beginPath(); c.arc(-4 + lx, -13 + bob, 1.9, 0, Math.PI * 2); c.arc(4 + lx, -13 + bob, 1.9, 0, Math.PI * 2); c.fill();
+    // Пуговицы
+    c.fillStyle = '#1b0d2e';
+    c.beginPath(); c.arc(0, 4.5 + bob, 2.5, 0, Math.PI * 2); c.arc(0, 11.5 + bob, 2.5, 0, Math.PI * 2); c.fill();
+
+    // Глаза + щёчки + морковка
+    drawToonEyes(c, lx, -13.5 + bob, 1.05, 1.1);
+    c.fillStyle = 'rgba(255, 120, 140, 0.55)';
+    c.beginPath(); c.ellipse(-8.5 + lx, -9.5 + bob, 3.2, 2, 0, 0, Math.PI * 2);
+    c.ellipse(8.5 + lx, -9.5 + bob, 3.2, 2, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#ff7b00';
-    c.beginPath(); c.moveTo(lx, -10.5 + bob); c.lineTo(lx + 7.5, -9 + bob); c.lineTo(lx, -7.5 + bob); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(lx, -11.5 + bob); c.lineTo(lx + 9.5, -9.5 + bob); c.lineTo(lx, -7.2 + bob); c.closePath(); c.fill(); c.stroke();
 
-    c.fillStyle = '#5c6b73';
-    c.beginPath(); c.moveTo(-9, -20 + bob); c.lineTo(9, -20 + bob); c.lineTo(11, -30 + bob); c.lineTo(-11, -30 + bob); c.closePath(); c.fill(); c.stroke();
+    // Ведро-цилиндр
+    c.fillStyle = '#6c7d8c';
+    c.beginPath(); c.roundRect(-12, -32 + bob, 24, 11, 3); c.fill(); c.stroke();
+    c.beginPath(); c.roundRect(-14.5, -23.5 + bob, 29, 4.5, 2.5); c.fill(); c.stroke();
   } else if (e.heroId === 'snowmaiden') {
-    const coat = c.createLinearGradient(0, -8, 0, 16);
-    coat.addColorStop(0, '#5bc0eb'); coat.addColorStop(1, '#1d5fa7');
+    // Мультяшная Снегурочка
+    const coat = c.createLinearGradient(0, -10, 0, 17);
+    coat.addColorStop(0, hitFlash ? '#ffffff' : '#64d2ff');
+    coat.addColorStop(1, hitFlash ? '#ffe35c' : '#1b63b8');
     c.fillStyle = coat;
-    c.beginPath(); c.moveTo(-13, -7 + bob); c.lineTo(13, -7 + bob); c.lineTo(16, 15 + bob); c.lineTo(-16, 15 + bob); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-14, -8 + bob); c.lineTo(14, -8 + bob); c.lineTo(18.5, 16 + bob); c.lineTo(-18.5, 16 + bob); c.closePath(); c.fill(); c.stroke();
 
     c.fillStyle = '#ffffff';
-    c.beginPath(); c.roundRect(-16.5, 11 + bob, 33, 5.5, 3); c.fill(); c.stroke();
+    c.beginPath(); c.roundRect(-19, 11.5 + bob, 38, 6.2, 3.5); c.fill(); c.stroke();
 
-    c.fillStyle = '#ffe0cc';
-    c.beginPath(); c.arc(0, -13.5 + bob, 10.5, 0, Math.PI * 2); c.fill(); c.stroke();
-    const lx = Math.cos(e.aimAngle || 0) * 1.8;
-    c.fillStyle = '#1b1029';
-    c.beginPath(); c.arc(-4 + lx, -14 + bob, 2, 0, Math.PI * 2); c.arc(4 + lx, -14 + bob, 2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = hitFlash ? '#fff3a1' : '#ffe4d1';
+    c.beginPath(); c.arc(0, -14 + bob, 12.6, 0, Math.PI * 2); c.fill(); c.stroke();
+    drawToonEyes(c, lx, -14.8 + bob, 1.08, 1.15);
 
-    const crown = c.createLinearGradient(0, -34, 0, -18);
-    crown.addColorStop(0, '#90e0ef'); crown.addColorStop(1, '#0077b6');
+    c.fillStyle = 'rgba(255, 110, 150, 0.55)';
+    c.beginPath(); c.ellipse(-8.5 + lx, -10.8 + bob, 3.2, 2, 0, 0, Math.PI * 2);
+    c.ellipse(8.5 + lx, -10.8 + bob, 3.2, 2, 0, 0, Math.PI * 2); c.fill();
+
+    // Кокошник
+    const crown = c.createLinearGradient(0, -37, 0, -20);
+    crown.addColorStop(0, '#a8f0ff'); crown.addColorStop(1, '#0077b6');
     c.fillStyle = crown;
-    c.beginPath(); c.moveTo(-12, -19 + bob); c.quadraticCurveTo(0, -36 + bob, 12, -19 + bob); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-14, -20 + bob); c.quadraticCurveTo(0, -39 + bob, 14, -20 + bob); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#ffd43b';
-    c.beginPath(); c.arc(0, -25 + bob, 2.5, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(0, -27.5 + bob, 3.2, 0, Math.PI * 2); c.fill();
   } else {
-    const coat = c.createLinearGradient(0, -9, 0, 16);
-    coat.addColorStop(0, '#ff3b3f'); coat.addColorStop(1, '#9b111e');
+    // Мультяшный Дед Мороз
+    const coat = c.createLinearGradient(0, -10, 0, 17);
+    coat.addColorStop(0, hitFlash ? '#ffffff' : '#ff474d');
+    coat.addColorStop(1, hitFlash ? '#ffe35c' : '#9c101d');
     c.fillStyle = coat;
-    c.beginPath(); c.roundRect(-14.5, -8 + bob, 29, 23, 8); c.fill(); c.stroke();
+    c.beginPath(); c.roundRect(-16.5, -8.5 + bob, 33, 24.5, 10); c.fill(); c.stroke();
 
-    c.fillStyle = '#2b1912'; c.fillRect(-14, 5 + bob, 28, 5);
-    c.strokeStyle = '#ffd43b'; c.lineWidth = 2; c.strokeRect(-4.5, 4 + bob, 9, 7); c.strokeStyle = outline; c.lineWidth = 2.3;
+    c.fillStyle = '#2b1912'; c.fillRect(-16, 5.5 + bob, 32, 5.5);
+    c.strokeStyle = '#ffd43b'; c.lineWidth = 2.2; c.strokeRect(-5, 4.5 + bob, 10, 7.5);
+    c.strokeStyle = outline; c.lineWidth = 2.6;
 
-    c.fillStyle = '#ffd6ba';
-    c.beginPath(); c.arc(0, -13.5 + bob, 10.8, 0, Math.PI * 2); c.fill(); c.stroke();
-    const lx = Math.cos(e.aimAngle || 0) * 1.8;
-    c.fillStyle = '#1b1029';
-    c.beginPath(); c.arc(-4 + lx, -15 + bob, 2, 0, Math.PI * 2); c.arc(4 + lx, -15 + bob, 2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = hitFlash ? '#fff3a1' : '#ffd8be';
+    c.beginPath(); c.arc(0, -14.5 + bob, 12.8, 0, Math.PI * 2); c.fill(); c.stroke();
+    drawToonEyes(c, lx, -16 + bob, 1.05, 1.12);
+
+    c.fillStyle = 'rgba(255, 110, 120, 0.5)';
+    c.beginPath(); c.ellipse(-8.8 + lx, -12 + bob, 3.1, 1.9, 0, 0, Math.PI * 2);
+    c.ellipse(8.8 + lx, -12 + bob, 3.1, 1.9, 0, 0, Math.PI * 2); c.fill();
+
+    // Пышная борода
     c.fillStyle = '#ffffff';
-    c.beginPath(); c.arc(0, -7.5 + bob, 10.2, 0, Math.PI); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.arc(0, -7.2 + bob, 12.2, 0, Math.PI); c.closePath(); c.fill(); c.stroke();
 
-    c.fillStyle = '#e62e3d';
-    c.beginPath(); c.moveTo(-12, -18 + bob); c.quadraticCurveTo(0, -37 + bob, 16, -24 + bob); c.lineTo(11, -17 + bob); c.closePath(); c.fill(); c.stroke();
+    // Колпак с помпоном
+    c.fillStyle = '#ff2e3d';
+    c.beginPath(); c.moveTo(-14, -19.5 + bob); c.quadraticCurveTo(0, -40 + bob, 18.5, -25.5 + bob); c.lineTo(13, -18 + bob); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#ffffff';
-    c.beginPath(); c.roundRect(-13.5, -20.5 + bob, 27, 5.5, 3); c.fill(); c.stroke();
-    c.beginPath(); c.arc(16.5, -23.5 + bob, 4.6, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.roundRect(-15.5, -22 + bob, 31, 6.2, 3.5); c.fill(); c.stroke();
+    c.beginPath(); c.arc(19, -24.5 + bob, 5.4, 0, Math.PI * 2); c.fill(); c.stroke();
   }
 
-  const handX = Math.cos(e.aimAngle || 0) * 20;
-  const handY = 2 + bob + Math.sin(e.aimAngle || 0) * 12;
-  const ballR = e.atkAnim > 0 ? 5.5 : 7.5;
+  // Снежок в руке с бликом
+  const handX = Math.cos(e.aimAngle || 0) * 21;
+  const handY = 2.5 + bob + Math.sin(e.aimAngle || 0) * 12;
+  const ballR = e.atkAnim > 0 ? 5.2 : 8.2;
   c.fillStyle = '#ffffff';
   c.beginPath(); c.arc(handX, handY, ballR, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = '#d8f3ff';
+  c.beginPath(); c.arc(handX - ballR * 0.3, handY - ballR * 0.3, ballR * 0.35, 0, Math.PI * 2); c.fill();
 
   if (showHp) {
-    const bw = 40;
-    c.fillStyle = '#1a0940'; c.fillRect(-bw/2 - 1, -42 + bob, bw + 2, 7);
+    const bw = 42;
+    c.fillStyle = '#1a0940'; c.fillRect(-bw/2 - 1.5, -45 + bob, bw + 3, 7.5);
     c.fillStyle = e === player ? '#34e08a' : '#ff4d6d';
-    c.fillRect(-bw/2, -41 + bob, bw * Math.max(0, e.hp / e.maxHp), 5);
+    c.fillRect(-bw/2, -43.5 + bob, bw * Math.max(0, e.hp / e.maxHp), 4.5);
   }
   c.restore();
 }
@@ -644,34 +710,18 @@ groundTile.width = 256; groundTile.height = 256;
 
   const offsets = [-256, 0, 256];
   for (let i = 0; i < 28; i++) {
-    const cx = Math.random() * 256;
-    const cy = Math.random() * 256;
-    const rx = 26 + Math.random() * 44;
-    const ry = 16 + Math.random() * 26;
-    const color = Math.random() < 0.6
-      ? 'rgba(255, 255, 255, 0.55)'
-      : 'rgba(186, 212, 238, 0.28)';
-    g.fillStyle = color;
-    for (const ox of offsets) {
-      for (const oy of offsets) {
-        g.beginPath();
-        g.ellipse(cx + ox, cy + oy, rx, ry, 0, 0, Math.PI * 2);
-        g.fill();
-      }
+    const cx = Math.random() * 256, cy = Math.random() * 256;
+    const rx = 26 + Math.random() * 44, ry = 16 + Math.random() * 26;
+    g.fillStyle = Math.random() < 0.6 ? 'rgba(255, 255, 255, 0.55)' : 'rgba(186, 212, 238, 0.28)';
+    for (const ox of offsets) for (const oy of offsets) {
+      g.beginPath(); g.ellipse(cx + ox, cy + oy, rx, ry, 0, 0, Math.PI * 2); g.fill();
     }
   }
-
   g.fillStyle = 'rgba(255, 255, 255, 0.75)';
   for (let i = 0; i < 40; i++) {
-    const sx = Math.random() * 256;
-    const sy = Math.random() * 256;
-    const sr = 1 + Math.random() * 1.8;
-    for (const ox of offsets) {
-      for (const oy of offsets) {
-        g.beginPath();
-        g.arc(sx + ox, sy + oy, sr, 0, Math.PI * 2);
-        g.fill();
-      }
+    const sx = Math.random() * 256, sy = Math.random() * 256, sr = 1 + Math.random() * 1.8;
+    for (const ox of offsets) for (const oy of offsets) {
+      g.beginPath(); g.arc(sx + ox, sy + oy, sr, 0, Math.PI * 2); g.fill();
     }
   }
 })();
@@ -731,7 +781,7 @@ function renderHome() {
   const hp = document.getElementById('homePreview');
   const hctx = setupHiDPICanvas(hp, 132, 132);
   hctx.clearRect(0, 0, 132, 132);
-  drawCharacter(hctx, { ...st, heroId: st.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0 }, 64, 74, 2.05, false);
+  drawCharacter(hctx, { ...st, heroId: st.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0, hitFlash: 0 }, 64, 74, 2.05, false);
 }
 
 function renderSelect() {
@@ -748,7 +798,7 @@ function renderSelect() {
       <div class="hero-role">${h.role}</div>
     `;
     const cctx = setupHiDPICanvas(card.querySelector('canvas'), 108, 108);
-    drawCharacter(cctx, { ...h, heroId: h.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0 }, 52, 62, 1.72, false);
+    drawCharacter(cctx, { ...h, heroId: h.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0, hitFlash: 0 }, 52, 62, 1.72, false);
     card.onclick = () => { save.selected = h.id; upgradeTarget = h.id; saveGame(); renderSelect(); };
     grid.appendChild(card);
   });
@@ -840,14 +890,14 @@ document.getElementById('btnConfirmSelect').onclick = () => showScreen('homeScre
 document.getElementById('btnVictoryHome').onclick = () => showScreen('homeScreen');
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => showScreen('homeScreen'));
 
-// === 6. ИГРОВОЙ ДВИЖОК (50 ИГРОКОВ, ЁЛКИ С ГИРЛЯНДАМИ, СНЕЖКИ) ===
+// === 6. ИГРОВОЙ ДВИЖОК ===
 const WORLD = 2600;
 const TOTAL_FIGHTERS = 50;
 let matchFinished = false;
 let entities = [], projectiles = [], texts = [], obstacles = [], pickups = [], fxRings = [], arenaSnow = [];
 let player = null;
 let runGold = 0, potCharges = 1, freezeCharges = 1;
-let lastTime = 0, pickupTimer = 0, skill2Cd = 0, animClock = 0;
+let lastTime = 0, pickupTimer = 0, skill2Cd = 0, animClock = 0, screenShake = 0;
 let joy = { x: 0, y: 0, active: false };
 
 const BULB_COLORS = ['#ff3b3f', '#ffd43b', '#34e08a', '#4cc9f0', '#ff6ec7'];
@@ -901,7 +951,7 @@ function spawnPickup(type) {
 }
 
 function startGame() {
-  playing = true; matchFinished = false; animClock = 0;
+  playing = true; matchFinished = false; animClock = 0; screenShake = 0;
   syncMusic();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   menuBg.style.display = 'none';
@@ -916,7 +966,7 @@ function startGame() {
     id: 'player', name: 'Игрок', isBot: false, heroId: pStats.id,
     x: WORLD / 2, y: WORLD / 2, r: 17, kills: 0,
     ...pStats, hp: pStats.maxHp, mp: 800, maxMp: 800, slow: 0, atkCd: 0, alive: true,
-    aimAngle: 0, walkPhase: 0, moving: false, atkAnim: 0
+    aimAngle: 0, walkPhase: 0, moving: false, atkAnim: 0, hitFlash: 0
   };
   entities.push(player);
 
@@ -930,7 +980,7 @@ function startGame() {
       maxHp: def.baseHp * 0.78, hp: def.baseHp * 0.78,
       atk: def.baseAtk * 0.58, spd: def.baseSpd * 0.72, def: def.baseDef,
       range: def.range, slow: 0, atkCd: Math.random() * 1.4, alive: true,
-      vx: 0, vy: 0, wanderT: 0, aimAngle: 0, walkPhase: 0, moving: false, atkAnim: 0
+      vx: 0, vy: 0, wanderT: 0, aimAngle: 0, walkPhase: 0, moving: false, atkAnim: 0, hitFlash: 0
     });
   }
 
@@ -953,7 +1003,7 @@ function throwSnowball(attacker, tx, ty, slow = false, dmgMult = 1) {
 
   projectiles.push({
     owner: attacker, x: attacker.x + nx * 20, y: attacker.y + ny * 20,
-    vx: nx * 560, vy: ny * 560, r: slow ? 9 : 7.5, dmg: attacker.atk * dmgMult,
+    vx: nx * 560, vy: ny * 560, r: slow ? 9 : 7.8, dmg: attacker.atk * dmgMult,
     color: slow ? '#70e1ff' : (attacker.snowColor || '#ffffff'),
     angle: attacker.aimAngle, life: 0.98, slow
   });
@@ -962,13 +1012,27 @@ function throwSnowball(attacker, tx, ty, slow = false, dmgMult = 1) {
 function dealDamage(attacker, target, raw) {
   const dmg = Math.max(10, Math.round(raw - target.def));
   target.hp -= dmg;
+  target.hitFlash = 0.14;
+  addRing(target.x, target.y, '#ffffff');
   addText(target.x + (Math.random() - 0.5) * 18, target.y - 26, dmg, attacker === player ? '#ffe35c' : '#ff5555');
+
+  if (attacker === player) {
+    playSfx('hit');
+    vibrateHit(22);
+    screenShake = Math.max(screenShake, 4.5);
+  } else if (target === player) {
+    playSfx('hit');
+    vibrateHit([35, 20, 45]);
+    screenShake = Math.max(screenShake, 8);
+  }
+
   if (target.hp <= 0 && target.alive) {
     target.alive = false;
     attacker.kills = (attacker.kills || 0) + 1;
     if (attacker === player) {
       const reward = 45;
       runGold += reward; save.gold += reward; saveGame();
+      vibrateHit([30, 25, 65]);
       addText(target.x, target.y - 42, `+${reward}💰`, '#34e08a');
     }
     if (target === player && !matchFinished) {
@@ -997,6 +1061,7 @@ function loop(now) {
 
 function update(dt) {
   if (skill2Cd > 0) skill2Cd -= dt;
+  if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
   const cdEl = document.getElementById('cd2');
   cdEl.textContent = skill2Cd > 0 ? Math.ceil(skill2Cd) : '';
   cdEl.style.height = skill2Cd > 0 ? '100%' : '0%';
@@ -1017,6 +1082,7 @@ function update(dt) {
   if (player.alive) {
     player.atkCd = Math.max(0, player.atkCd - dt);
     if (player.atkAnim > 0) player.atkAnim -= dt;
+    if (player.hitFlash > 0) player.hitFlash -= dt;
     player.mp = Math.min(player.maxMp, player.mp + 18 * dt);
     const spd = player.spd * (player.slow > 0 ? 0.55 : 1);
     if (joy.active) {
@@ -1035,7 +1101,7 @@ function update(dt) {
         pk.x += (dx / dist) * 240 * dt; pk.y += (dy / dist) * 240 * dt;
       }
       if (dist < player.r + pk.r + 10) {
-        playSfx('pickup');
+        playSfx('pickup'); vibrateHit(16);
         addRing(pk.x, pk.y, pk.type === 'hp' ? '#34e08a' : '#4cc9f0');
         if (pk.type === 'hp') {
           player.hp = Math.min(player.maxHp, player.hp + 250); potCharges++;
@@ -1054,6 +1120,7 @@ function update(dt) {
     if (!e.alive) return;
     alive++; lastAlive = e;
     if (e.slow > 0) e.slow -= dt;
+    if (e.hitFlash > 0) e.hitFlash -= dt;
     if (!e.isBot) return;
 
     e.atkCd -= dt;
@@ -1174,8 +1241,10 @@ function drawObstacle(o, sx, sy) {
 }
 
 function draw() {
-  const camX = player.x - canvas.width / 2;
-  const camY = player.y - canvas.height / 2;
+  const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 2 : 0;
+  const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 2 : 0;
+  const camX = player.x - canvas.width / 2 + shakeX;
+  const camY = player.y - canvas.height / 2 + shakeY;
 
   ctx.save(); ctx.translate(-camX, -camY);
   ctx.fillStyle = groundPattern; ctx.fillRect(camX, camY, canvas.width, canvas.height);
@@ -1266,7 +1335,7 @@ document.getElementById('btnPot').addEventListener('touchstart', e => {
   e.preventDefault();
   if (!player.alive || potCharges <= 0) return;
   potCharges--; player.hp = Math.min(player.maxHp, player.hp + 350);
-  playSfx('pickup'); addText(player.x, player.y - 26, '+350 HP', '#34e08a');
+  playSfx('pickup'); vibrateHit(16); addText(player.x, player.y - 26, '+350 HP', '#34e08a');
 });
 
 const joyZone = document.getElementById('joystick-zone');
