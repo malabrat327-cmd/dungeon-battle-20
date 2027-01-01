@@ -447,9 +447,9 @@ function playSfx(type) {
 
 // === 1. КОНФИГУРАЦИЯ НОВОГОДНИХ ГЕРОЕВ ===
 const HERO_DEFS = [
-  { id: 'santa',      name: 'Дед Мороз', role: 'Мощные снежки',   icon: '🎅', baseHp: 1250, baseAtk: 100, baseSpd: 188, baseDef: 12, range: 320, snowColor: '#ffffff' },
-  { id: 'snowmaiden', name: 'Снегурочка',role: 'Быстрый залп',    icon: '❄️', baseHp: 980,  baseAtk: 92,  baseSpd: 224, baseDef: 8,  range: 350, snowColor: '#bfefff' },
-  { id: 'snowman',    name: 'Снеговик',  role: 'Плотная броня',   icon: '⛄', baseHp: 1400, baseAtk: 82,  baseSpd: 176, baseDef: 18, range: 290, snowColor: '#e6f7ff' }
+  { id: 'santa',      name: 'Дед Мороз',  role: 'Мощные снежки', icon: '🎅', baseHp: 1250, baseAtk: 100, baseSpd: 188, baseDef: 12, range: 320, snowColor: '#ffffff' },
+  { id: 'snowmaiden', name: 'Снегурочка', role: 'Быстрый залп',  icon: '❄️', baseHp: 980,  baseAtk: 92,  baseSpd: 224, baseDef: 8,  range: 350, snowColor: '#bfefff' },
+  { id: 'snowman',    name: 'Снеговик',   role: 'Плотная броня', icon: '⛄', baseHp: 1400, baseAtk: 82,  baseSpd: 176, baseDef: 18, range: 290, snowColor: '#e6f7ff' }
 ];
 
 const BOT_NAMES = [
@@ -546,57 +546,46 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   c.save(); c.translate(sx, sy); c.scale(scale, scale);
   c.lineJoin = 'round'; c.lineCap = 'round';
 
-  // Тень
-  c.fillStyle = 'rgba(0,0,0,0.42)';
+  c.fillStyle = 'rgba(20, 42, 72, 0.25)';
   c.beginPath(); c.ellipse(0, 20, 17, 6.2, 0, 0, Math.PI * 2); c.fill();
 
-  // Сапоги
   c.fillStyle = '#3d1e0c'; c.strokeStyle = outline; c.lineWidth = 2.3;
   c.beginPath(); c.roundRect(-11.5, 11.5 + leg * 0.35, 9.5, 9, 4); c.fill(); c.stroke();
   c.beginPath(); c.roundRect(2, 11.5 - leg * 0.35, 9.5, 9, 4); c.fill(); c.stroke();
 
   if (e.heroId === 'snowman') {
-    // Снеговик: два снежных кома, шарф, пуговицы, вёдрышко
     c.fillStyle = '#eef8ff';
     c.beginPath(); c.arc(0, 6 + bob, 14.5, 0, Math.PI * 2); c.fill(); c.stroke();
     c.beginPath(); c.arc(0, -11.5 + bob, 11.2, 0, Math.PI * 2); c.fill(); c.stroke();
 
-    // Красный шарф
     c.fillStyle = '#e63946';
     c.beginPath(); c.roundRect(-12, -3.5 + bob, 24, 6.5, 3); c.fill(); c.stroke();
 
-    // Пуговицы
     c.fillStyle = '#1b1029';
     c.beginPath(); c.arc(0, 4 + bob, 2.1, 0, Math.PI * 2); c.arc(0, 10 + bob, 2.1, 0, Math.PI * 2); c.fill();
 
-    // Глаза и морковка
     const lx = Math.cos(e.aimAngle || 0) * 2;
     c.beginPath(); c.arc(-4 + lx, -13 + bob, 1.9, 0, Math.PI * 2); c.arc(4 + lx, -13 + bob, 1.9, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#ff7b00';
     c.beginPath(); c.moveTo(lx, -10.5 + bob); c.lineTo(lx + 7.5, -9 + bob); c.lineTo(lx, -7.5 + bob); c.closePath(); c.fill(); c.stroke();
 
-    // Ведро на голове
     c.fillStyle = '#5c6b73';
     c.beginPath(); c.moveTo(-9, -20 + bob); c.lineTo(9, -20 + bob); c.lineTo(11, -30 + bob); c.lineTo(-11, -30 + bob); c.closePath(); c.fill(); c.stroke();
   } else if (e.heroId === 'snowmaiden') {
-    // Снегурочка: голубая шубка с белой опушкой и кокошник
     const coat = c.createLinearGradient(0, -8, 0, 16);
     coat.addColorStop(0, '#5bc0eb'); coat.addColorStop(1, '#1d5fa7');
     c.fillStyle = coat;
     c.beginPath(); c.moveTo(-13, -7 + bob); c.lineTo(13, -7 + bob); c.lineTo(16, 15 + bob); c.lineTo(-16, 15 + bob); c.closePath(); c.fill(); c.stroke();
 
-    // Опушка
     c.fillStyle = '#ffffff';
     c.beginPath(); c.roundRect(-16.5, 11 + bob, 33, 5.5, 3); c.fill(); c.stroke();
 
-    // Лицо
     c.fillStyle = '#ffe0cc';
     c.beginPath(); c.arc(0, -13.5 + bob, 10.5, 0, Math.PI * 2); c.fill(); c.stroke();
     const lx = Math.cos(e.aimAngle || 0) * 1.8;
     c.fillStyle = '#1b1029';
     c.beginPath(); c.arc(-4 + lx, -14 + bob, 2, 0, Math.PI * 2); c.arc(4 + lx, -14 + bob, 2, 0, Math.PI * 2); c.fill();
 
-    // Кокошник
     const crown = c.createLinearGradient(0, -34, 0, -18);
     crown.addColorStop(0, '#90e0ef'); crown.addColorStop(1, '#0077b6');
     c.fillStyle = crown;
@@ -604,17 +593,14 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
     c.fillStyle = '#ffd43b';
     c.beginPath(); c.arc(0, -25 + bob, 2.5, 0, Math.PI * 2); c.fill();
   } else {
-    // Дед Мороз: красная шуба, белая борода, колпак с помпоном
     const coat = c.createLinearGradient(0, -9, 0, 16);
     coat.addColorStop(0, '#ff3b3f'); coat.addColorStop(1, '#9b111e');
     c.fillStyle = coat;
     c.beginPath(); c.roundRect(-14.5, -8 + bob, 29, 23, 8); c.fill(); c.stroke();
 
-    // Пояс
     c.fillStyle = '#2b1912'; c.fillRect(-14, 5 + bob, 28, 5);
     c.strokeStyle = '#ffd43b'; c.lineWidth = 2; c.strokeRect(-4.5, 4 + bob, 9, 7); c.strokeStyle = outline; c.lineWidth = 2.3;
 
-    // Лицо и борода
     c.fillStyle = '#ffd6ba';
     c.beginPath(); c.arc(0, -13.5 + bob, 10.8, 0, Math.PI * 2); c.fill(); c.stroke();
     const lx = Math.cos(e.aimAngle || 0) * 1.8;
@@ -623,7 +609,6 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
     c.fillStyle = '#ffffff';
     c.beginPath(); c.arc(0, -7.5 + bob, 10.2, 0, Math.PI); c.closePath(); c.fill(); c.stroke();
 
-    // Колпак
     c.fillStyle = '#e62e3d';
     c.beginPath(); c.moveTo(-12, -18 + bob); c.quadraticCurveTo(0, -37 + bob, 16, -24 + bob); c.lineTo(11, -17 + bob); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#ffffff';
@@ -631,7 +616,6 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
     c.beginPath(); c.arc(16.5, -23.5 + bob, 4.6, 0, Math.PI * 2); c.fill(); c.stroke();
   }
 
-  // Снежок в руке вместо оружия
   const handX = Math.cos(e.aimAngle || 0) * 20;
   const handY = 2 + bob + Math.sin(e.aimAngle || 0) * 12;
   const ballR = e.atkAnim > 0 ? 5.5 : 7.5;
@@ -647,20 +631,48 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   c.restore();
 }
 
-// === 3. НОВОГОДНЯЯ ТЕКСТУРА ЗЕМЛИ (СНЕГ И СУГРОБЫ) ===
+// === 3. БЕСШОВНАЯ БЕЛАЯ СНЕЖНАЯ ТЕКСТУРА ЗЕМЛИ ===
 const groundTile = document.createElement('canvas');
 groundTile.width = 256; groundTile.height = 256;
 (function buildGroundTile() {
   const g = groundTile.getContext('2d');
-  g.fillStyle = '#251945'; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 34; i++) {
-    const x = Math.random() * 256, y = Math.random() * 256, r = 16 + Math.random() * 34;
-    g.fillStyle = Math.random() < 0.65 ? 'rgba(225, 240, 255, 0.16)' : 'rgba(130, 175, 235, 0.14)';
-    g.beginPath(); g.ellipse(x, y, r, r * 0.68, 0, 0, Math.PI * 2); g.fill();
+  const baseGrad = g.createLinearGradient(0, 0, 0, 256);
+  baseGrad.addColorStop(0, '#f3f8ff');
+  baseGrad.addColorStop(1, '#e1eefb');
+  g.fillStyle = baseGrad;
+  g.fillRect(0, 0, 256, 256);
+
+  const offsets = [-256, 0, 256];
+  for (let i = 0; i < 28; i++) {
+    const cx = Math.random() * 256;
+    const cy = Math.random() * 256;
+    const rx = 26 + Math.random() * 44;
+    const ry = 16 + Math.random() * 26;
+    const color = Math.random() < 0.6
+      ? 'rgba(255, 255, 255, 0.55)'
+      : 'rgba(186, 212, 238, 0.28)';
+    g.fillStyle = color;
+    for (const ox of offsets) {
+      for (const oy of offsets) {
+        g.beginPath();
+        g.ellipse(cx + ox, cy + oy, rx, ry, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
   }
-  g.fillStyle = 'rgba(255, 255, 255, 0.32)';
-  for (let i = 0; i < 55; i++) {
-    g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 1.2 + Math.random() * 2.2, 0, Math.PI * 2); g.fill();
+
+  g.fillStyle = 'rgba(255, 255, 255, 0.75)';
+  for (let i = 0; i < 40; i++) {
+    const sx = Math.random() * 256;
+    const sy = Math.random() * 256;
+    const sr = 1 + Math.random() * 1.8;
+    for (const ox of offsets) {
+      for (const oy of offsets) {
+        g.beginPath();
+        g.arc(sx + ox, sy + oy, sr, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
   }
 })();
 const groundPattern = ctx.createPattern(groundTile, 'repeat');
@@ -850,7 +862,6 @@ function generateObstacles() {
     const lights = [];
     for (let k = 0; k < 7; k++) {
       lights.push({
-        angle: k * 1.1,
         yOff: -24 + k * 7.2,
         xOff: ((k % 2 === 0 ? -1 : 1) * (6 + k * 1.9)),
         color: BULB_COLORS[k % BULB_COLORS.length],
@@ -1127,7 +1138,7 @@ function update(dt) {
 
 function drawObstacle(o, sx, sy) {
   ctx.save(); ctx.translate(sx, sy);
-  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  ctx.fillStyle = 'rgba(20, 42, 72, 0.24)';
   ctx.beginPath(); ctx.ellipse(0, o.r * 0.72, o.r * 1.05, o.r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#14261c'; ctx.lineWidth = 2.2;
 
@@ -1146,7 +1157,6 @@ function drawObstacle(o, sx, sy) {
       ctx.beginPath(); ctx.moveTo(-t.w * 0.55, t.y - t.h * 0.55); ctx.lineTo(0, t.y - t.h); ctx.lineTo(t.w * 0.55, t.y - t.h * 0.55); ctx.closePath();
       ctx.fill();
     });
-    // Мигающие гирлянды
     o.lights.forEach(l => {
       const blink = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(animClock * 5.2 + l.phase));
       ctx.globalAlpha = blink;
@@ -1154,11 +1164,10 @@ function drawObstacle(o, sx, sy) {
       ctx.beginPath(); ctx.arc(l.xOff, l.yOff, 3.6, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
     });
-    // Звезда на макушке
     ctx.fillStyle = '#ffd43b';
     ctx.beginPath(); ctx.arc(0, -35, 5, 0, Math.PI * 2); ctx.fill();
   } else {
-    ctx.fillStyle = '#eef8ff'; ctx.strokeStyle = '#6c8ab5';
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#9bb8d9';
     ctx.beginPath(); ctx.ellipse(0, 4, 22, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
   ctx.restore();
@@ -1172,13 +1181,13 @@ function draw() {
   ctx.fillStyle = groundPattern; ctx.fillRect(camX, camY, canvas.width, canvas.height);
   ctx.restore();
 
-  ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 5; ctx.strokeRect(-camX, -camY, WORLD, WORLD);
+  ctx.strokeStyle = '#7aa2cc'; ctx.lineWidth = 5; ctx.strokeRect(-camX, -camY, WORLD, WORLD);
 
   pickups.forEach(pk => {
     const sx = pk.x - camX, sy = pk.y - camY;
     const glow = 18 + Math.sin(pk.pulse) * 4;
     ctx.save(); ctx.translate(sx, sy);
-    ctx.fillStyle = pk.type === 'hp' ? 'rgba(52, 224, 138, 0.26)' : 'rgba(130, 220, 255, 0.26)';
+    ctx.fillStyle = pk.type === 'hp' ? 'rgba(52, 224, 138, 0.28)' : 'rgba(130, 220, 255, 0.32)';
     ctx.beginPath(); ctx.arc(0, 0, glow, 0, Math.PI * 2); ctx.fill();
     if (pk.type === 'hp') drawGreenFlask(ctx, 28); else drawSnowflakeIcon(ctx, 11.5);
     ctx.restore();
@@ -1204,17 +1213,22 @@ function draw() {
 
   texts.forEach(t => {
     ctx.fillStyle = t.color; ctx.font = '900 16px Trebuchet MS, sans-serif'; ctx.textAlign = 'center';
+    ctx.strokeStyle = '#1b1029'; ctx.lineWidth = 3;
+    ctx.strokeText(t.text, t.x - camX, t.y - camY);
     ctx.fillText(t.text, t.x - camX, t.y - camY);
   });
 
-  // Падающий снег поверх арены
-  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
   arenaSnow.forEach(p => {
     ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
   });
 
-  const grad = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 120, canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.68);
-  grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(18, 6, 43, 0.65)');
+  const grad = ctx.createRadialGradient(
+    canvas.width / 2, canvas.height / 2, 140,
+    canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.75
+  );
+  grad.addColorStop(0, 'rgba(255,255,255,0)');
+  grad.addColorStop(1, 'rgba(148, 178, 214, 0.34)');
   ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   mctx.clearRect(0, 0, mini.width, mini.height);
