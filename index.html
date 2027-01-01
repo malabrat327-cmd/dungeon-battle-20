@@ -205,8 +205,8 @@
 
   #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none; }
   .bars {
-    position: absolute; bottom: 186px; left: 14px; width: 134px;
-    pointer-events: none; display: flex; flex-direction: column; gap: 4px;
+    position: absolute; top: 52px; left: 12px; width: 174px;
+    pointer-events: none; display: flex; flex-direction: column; gap: 5px;
   }
   .bar-bg {
     width: 100%; height: 16px; background: #1a0940;
@@ -362,13 +362,12 @@
   <div class="top-info">
     Живых: <span id="aliveCount">50</span>/50 | 💰 <span id="runGold">0</span>
   </div>
-  <button class="btn-exit" id="btnExit">Меню</button>
-  <canvas id="minimap" width="104" height="104"></canvas>
-
   <div class="bars">
     <div class="bar-bg"><div class="bar-fill hp-fill" id="hpBar"></div><div class="bar-text" id="hpText"></div></div>
     <div class="bar-bg"><div class="bar-fill mp-fill" id="mpBar"></div><div class="bar-text" id="mpText"></div></div>
   </div>
+  <button class="btn-exit" id="btnExit">Меню</button>
+  <canvas id="minimap" width="104" height="104"></canvas>
 
   <div id="joystick-zone">
     <div id="joy-base"><div id="joy-stick"></div></div>
@@ -580,11 +579,9 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   c.save(); c.translate(sx, sy); c.scale(scale * squash, scale * stretch);
   c.lineJoin = 'round'; c.lineCap = 'round';
 
-  // Мягкая тень на снегу
   c.fillStyle = 'rgba(28, 56, 94, 0.25)';
   c.beginPath(); c.ellipse(0, 21, 18.5, 6.8, 0, 0, Math.PI * 2); c.fill();
 
-  // Пухлые сапожки
   c.fillStyle = '#3b1c0e'; c.strokeStyle = outline; c.lineWidth = 2.6;
   c.beginPath(); c.roundRect(-13, 11.5 + bob * 0.3, 11, 9.5, 5); c.fill(); c.stroke();
   c.beginPath(); c.roundRect(2, 11.5 - bob * 0.3, 11, 9.5, 5); c.fill(); c.stroke();
@@ -592,24 +589,19 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   const lx = Math.cos(e.aimAngle || 0) * 2.1;
 
   if (e.heroId === 'snowman') {
-    // Мультяшный Снеговик
     c.fillStyle = hitFlash ? '#fff3a1' : '#f4fbff';
     c.beginPath(); c.arc(0, 7 + bob, 16.2, 0, Math.PI * 2); c.fill(); c.stroke();
     c.beginPath(); c.arc(0, -11.5 + bob, 13.2, 0, Math.PI * 2); c.fill(); c.stroke();
 
-    // Блик на снегу
     c.fillStyle = 'rgba(255,255,255,0.85)';
     c.beginPath(); c.ellipse(-6, 2 + bob, 4, 7, -0.3, 0, Math.PI * 2); c.fill();
 
-    // Шарф
     c.fillStyle = '#ff3b4e';
     c.beginPath(); c.roundRect(-14, -4 + bob, 28, 7.5, 4); c.fill(); c.stroke();
 
-    // Пуговицы
     c.fillStyle = '#1b0d2e';
     c.beginPath(); c.arc(0, 4.5 + bob, 2.5, 0, Math.PI * 2); c.arc(0, 11.5 + bob, 2.5, 0, Math.PI * 2); c.fill();
 
-    // Глаза + щёчки + морковка
     drawToonEyes(c, lx, -13.5 + bob, 1.05, 1.1);
     c.fillStyle = 'rgba(255, 120, 140, 0.55)';
     c.beginPath(); c.ellipse(-8.5 + lx, -9.5 + bob, 3.2, 2, 0, 0, Math.PI * 2);
@@ -617,12 +609,10 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
     c.fillStyle = '#ff7b00';
     c.beginPath(); c.moveTo(lx, -11.5 + bob); c.lineTo(lx + 9.5, -9.5 + bob); c.lineTo(lx, -7.2 + bob); c.closePath(); c.fill(); c.stroke();
 
-    // Ведро-цилиндр
     c.fillStyle = '#6c7d8c';
     c.beginPath(); c.roundRect(-12, -32 + bob, 24, 11, 3); c.fill(); c.stroke();
     c.beginPath(); c.roundRect(-14.5, -23.5 + bob, 29, 4.5, 2.5); c.fill(); c.stroke();
   } else if (e.heroId === 'snowmaiden') {
-    // Мультяшная Снегурочка
     const coat = c.createLinearGradient(0, -10, 0, 17);
     coat.addColorStop(0, hitFlash ? '#ffffff' : '#64d2ff');
     coat.addColorStop(1, hitFlash ? '#ffe35c' : '#1b63b8');
@@ -640,7 +630,6 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
     c.beginPath(); c.ellipse(-8.5 + lx, -10.8 + bob, 3.2, 2, 0, 0, Math.PI * 2);
     c.ellipse(8.5 + lx, -10.8 + bob, 3.2, 2, 0, 0, Math.PI * 2); c.fill();
 
-    // Кокошник
     const crown = c.createLinearGradient(0, -37, 0, -20);
     crown.addColorStop(0, '#a8f0ff'); crown.addColorStop(1, '#0077b6');
     c.fillStyle = crown;
@@ -648,7 +637,6 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
     c.fillStyle = '#ffd43b';
     c.beginPath(); c.arc(0, -27.5 + bob, 3.2, 0, Math.PI * 2); c.fill();
   } else {
-    // Мультяшный Дед Мороз
     const coat = c.createLinearGradient(0, -10, 0, 17);
     coat.addColorStop(0, hitFlash ? '#ffffff' : '#ff474d');
     coat.addColorStop(1, hitFlash ? '#ffe35c' : '#9c101d');
@@ -667,11 +655,9 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
     c.beginPath(); c.ellipse(-8.8 + lx, -12 + bob, 3.1, 1.9, 0, 0, Math.PI * 2);
     c.ellipse(8.8 + lx, -12 + bob, 3.1, 1.9, 0, 0, Math.PI * 2); c.fill();
 
-    // Пышная борода
     c.fillStyle = '#ffffff';
     c.beginPath(); c.arc(0, -7.2 + bob, 12.2, 0, Math.PI); c.closePath(); c.fill(); c.stroke();
 
-    // Колпак с помпоном
     c.fillStyle = '#ff2e3d';
     c.beginPath(); c.moveTo(-14, -19.5 + bob); c.quadraticCurveTo(0, -40 + bob, 18.5, -25.5 + bob); c.lineTo(13, -18 + bob); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#ffffff';
@@ -679,7 +665,6 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
     c.beginPath(); c.arc(19, -24.5 + bob, 5.4, 0, Math.PI * 2); c.fill(); c.stroke();
   }
 
-  // Снежок в руке с бликом
   const handX = Math.cos(e.aimAngle || 0) * 21;
   const handY = 2.5 + bob + Math.sin(e.aimAngle || 0) * 12;
   const ballR = e.atkAnim > 0 ? 5.2 : 8.2;
@@ -1104,8 +1089,8 @@ function update(dt) {
         playSfx('pickup'); vibrateHit(16);
         addRing(pk.x, pk.y, pk.type === 'hp' ? '#34e08a' : '#4cc9f0');
         if (pk.type === 'hp') {
-          player.hp = Math.min(player.maxHp, player.hp + 250); potCharges++;
-          addText(pk.x, pk.y - 16, '+250 HP / +1🧪', '#34e08a');
+          potCharges++;
+          addText(pk.x, pk.y - 16, '+1 🧪 В ИНВЕНТАРЬ', '#34e08a');
         } else {
           freezeCharges++; skill2Cd = 0;
           addText(pk.x, pk.y - 16, '+1 ❄️ ЗАМОРОЗКА', '#4cc9f0');
