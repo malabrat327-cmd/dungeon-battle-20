@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dungeon Arena 20</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+  body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141418; font-family: 'Segoe UI', Tahoma, sans-serif; color: #fff; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* Главное меню */
+  #menu {
+    position: absolute; inset: 0; background: radial-gradient(circle at top, #2a2438 0%, #101014 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 16px; z-index: 20; overflow-y: auto;
+  }
+  .menu-header { width: 100%; max-width: 500px; display: flex; justify-content: space-between; align-items: center; }
+  .gold-badge { background: rgba(255, 200, 0, 0.15); border: 1px solid #ffc800; color: #ffd94a; padding: 6px 14px; border-radius: 20px; font-weight: bold; }
+  .heroes-row { display: flex; gap: 10px; width: 100%; max-width: 500px; overflow-x: auto; padding: 10px 0; }
+  .hero-card {
+    min-width: 88px; background: #1f1f29; border: 2px solid #35354a; border-radius: 12px;
+    padding: 10px 6px; text-align: center; cursor: pointer; transition: 0.2s;
+  }
+  .hero-card.active { border-color: #ffc800; background: #2c2838; box-shadow: 0 0 12px rgba(255,200,0,0.3); }
+  .hero-icon { width: 36px; height: 36px; margin: 0 auto 6px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .hero-name { font-size: 12px; font-weight: bold; }
+  .hero-lvl { font-size: 11px; color: #aaa; margin-top: 2px; }
+
+  .upgrade-panel {
+    width: 100%; max-width: 500px; background: #1b1b24; border: 1px solid #333344;
+    border-radius: 14px; padding: 14px; margin: 10px 0;
+  }
+  .upgrade-title { font-size: 16px; font-weight: bold; color: #ffd94a; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #282836; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-info { font-size: 14px; }
+  .stat-val { color: #7ee787; font-weight: bold; margin-left: 6px; }
+  .btn-up {
+    background: #2d8a4e; color: #fff; border: none; border-radius: 8px;
+    padding: 6px 12px; font-size: 13px; font-weight: bold; cursor: pointer;
+  }
+  .btn-up:disabled { background: #3a3a4a; color: #888; }
+
+  .btn-play {
+    width: 100%; max-width: 500px; padding: 16px; font-size: 20px; font-weight: bold;
+    background: linear-gradient(90deg, #ff9900, #ff5500); color: #fff; border: none;
+    border-radius: 14px; cursor: pointer; box-shadow: 0 4px 18px rgba(255,100,0,0.4);
+  }
+
+  /* Игровой интерфейс (HUD) */
+  #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none; }
+  .bars { position: absolute; bottom: 16px; left: 16px; width: 170px; pointer-events: none; }
+  .bar-bg { width: 100%; height: 18px; background: #222; border: 2px solid #888; border-radius: 4px; margin-top: 4px; position: relative; overflow: hidden; }
+  .bar-fill { height: 100%; transition: width 0.1s; }
+  .hp-fill { background: linear-gradient(90deg, #c00, #ff3333); }
+  .mp-fill { background: linear-gradient(90deg, #0044cc, #3388ff); }
+  .bar-text { position: absolute; inset: 0; text-align: center; font-size: 11px; line-height: 14px; font-weight: bold; text-shadow: 1px 1px 2px #000; }
+
+  .top-info { position: absolute; top: 10px; left: 12px; font-size: 13px; background: rgba(0,0,0,0.55); padding: 6px 10px; border-radius: 8px; }
+  .btn-exit { position: absolute; top: 10px; right: 124px; pointer-events: auto; background: rgba(200,50,50,0.8); color: #fff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: bold; }
+
+  /* Миникарта */
+  #minimap { position: absolute; top: 10px; right: 10px; width: 104px; height: 104px; border: 2px solid #ffc800; background: rgba(0,0,0,0.7); border-radius: 6px; }
+
+  /* Мобильные кнопки скиллов */
+  .skills-pad { position: absolute; bottom: 18px; right: 16px; display: flex; gap: 10px; pointer-events: auto; align-items: flex-end; }
+  .skill-btn {
+    width: 58px; height: 58px; border-radius: 10px; border: 2px solid #ffc800;
+    background: rgba(20,20,30,0.85); color: #fff; font-size: 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .skill-btn.big { width: 70px; height: 70px; font-size: 30px; border-color: #ff6600; }
+  .cd-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold;
+  }
+
+  /* Виртуальный джойстик */
+  #joystick-zone { position: absolute; bottom: 50px; left: 10px; width: 140px; height: 140px; pointer-events: auto; }
+  #joy-base { position: absolute; width: 100px; height: 100px; left: 20px; top: 20px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.2); }
+  #joy-stick { position: absolute; width: 44px; height: 44px; left: 28px; top: 28px; border-radius: 50%; background: rgba(255,200,0,0.6); }
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<!-- Главное меню / Прокачка -->
+<div id="menu">
+  <div class="menu-header">
+    <div>
+      <div style="font-size:20px; font-weight:bold;">DUNGEON ARENA 20</div>
+      <div style="font-size:12px; color:#aaa;">1 карта • 20 игроков/ботов</div>
+    </div>
+    <div class="gold-badge">💰 <span id="goldDisplay">0</span></div>
+  </div>
+
+  <div class="heroes-row" id="heroesRow"></div>
+
+  <div class="upgrade-panel" id="upgradePanel"></div>
+
+  <button class="btn-play" id="btnPlay">В БОЙ (20 / 20)</button>
+</div>
+
+<!-- Игровой HUD -->
+<div id="hud">
+  <div class="top-info">
+    Живых: <span id="aliveCount">20</span>/20 | 💰 <span id="runGold">0</span>
+  </div>
+  <button class="btn-exit" id="btnExit">Меню</button>
+  <canvas id="minimap" width="104" height="104"></canvas>
+
+  <div id="joystick-zone">
+    <div id="joy-base"><div id="joy-stick"></div></div>
+  </div>
+
+  <div class="bars">
+    <div class="bar-bg"><div class="bar-fill hp-fill" id="hpBar"></div><div class="bar-text" id="hpText"></div></div>
+    <div class="bar-bg"><div class="bar-fill mp-fill" id="mpBar"></div><div class="bar-text" id="mpText"></div></div>
+  </div>
+
+  <div class="skills-pad">
+    <button class="skill-btn" id="btnPot">🧪</button>
+    <button class="skill-btn" id="btnSkill2">❄️<div class="cd-overlay" id="cd2"></div></button>
+    <button class="skill-btn big" id="btnSkill1">🔥</button>
+  </div>
+</div>
+
+<script>
+// === 1. КОНФИГУРАЦИЯ 5 ПЕРСОНАЖЕЙ И СОХРАНЕНИЙ ===
+const HERO_DEFS = [
+  { id: 'warrior', name: 'Воин', icon: '⚔️', color: '#e74c3c', baseHp: 1200, baseAtk: 85, baseSpd: 185, baseDef: 12, range: 65, skillIcon: '🌀' },
+  { id: 'mage',    name: 'Маг',  icon: '🧙', color: '#3498db', baseHp: 900,  baseAtk: 105, baseSpd: 195, baseDef: 6,  range: 290, skillIcon: '❄️' },
+  { id: 'archer',  name: 'Лучник', icon: '🏹', color: '#2ecc71', baseHp: 950, baseAtk: 90, baseSpd: 225, baseDef: 8,  range: 340, skillIcon: '💨' },
+  { id: 'necro',   name: 'Некро', icon: '💀', color: '#9b59b6', baseHp: 1000, baseAtk: 95, baseSpd: 190, baseDef: 8,  range: 260, skillIcon: '🟣' },
+  { id: 'paladin', name: 'Паладин', icon: '🛡️', color: '#f1c40f', baseHp: 1350, baseAtk: 75, baseSpd: 175, baseDef: 18, range: 70, skillIcon: '✨' }
+];
+
+let save = JSON.parse(localStorage.getItem('dungeon_arena_save_v1')) || {
+  gold: 300,
+  selected: 'mage',
+  heroes: {
+    warrior: { atk: 1, hp: 1, spd: 1, def: 1 },
+    mage:    { atk: 1, hp: 1, spd: 1, def: 1 },
+    archer:  { atk: 1, hp: 1, spd: 1, def: 1 },
+    necro:   { atk: 1, hp: 1, spd: 1, def: 1 },
+    paladin: { atk: 1, hp: 1, spd: 1, def: 1 }
+  }
+};
+
+function saveGame() { localStorage.setItem('dungeon_arena_save_v1', JSON.stringify(save)); }
+
+function getHeroStats(id) {
+  const def = HERO_DEFS.find(h => h.id === id);
+  const up = save.heroes[id];
+  return {
+    ...def,
+    maxHp: def.baseHp + (up.hp - 1) * 140,
+    atk: def.baseAtk + (up.atk - 1) * 16,
+    spd: def.baseSpd + (up.spd - 1) * 10,
+    def: def.baseDef + (up.def - 1) * 3,
+    lvl: up.atk + up.hp + up.spd + up.def - 3
+  };
+}
+
+// === 2. ОТРИСОВКА МЕНЮ И ПРОКАЧКИ ===
+function renderMenu() {
+  document.getElementById('goldDisplay').textContent = save.gold;
+  const row = document.getElementById('heroesRow');
+  row.innerHTML = '';
+  HERO_DEFS.forEach(h => {
+    const st = getHeroStats(h.id);
+    const card = document.createElement('div');
+    card.className = 'hero-card' + (save.selected === h.id ? ' active' : '');
+    card.innerHTML = `
+      <div class="hero-icon" style="background:${h.color}33; border:1px solid ${h.color}">${h.icon}</div>
+      <div class="hero-name">${h.name}</div>
+      <div class="hero-lvl">Ур. ${st.lvl}</div>
+    `;
+    card.onclick = () => { save.selected = h.id; saveGame(); renderMenu(); };
+    row.appendChild(card);
+  });
+
+  const sel = getHeroStats(save.selected);
+  const up = save.heroes[save.selected];
+  const cost = lvl => 50 + (lvl - 1) * 45;
+  const stats = [
+    { key: 'atk', label: 'Урон (ATK)', val: sel.atk, lvl: up.atk },
+    { key: 'hp',  label: 'Здоровье (HP)', val: sel.maxHp, lvl: up.hp },
+    { key: 'spd', label: 'Скорость (SPD)', val: sel.spd, lvl: up.spd },
+    { key: 'def', label: 'Броня (DEF)', val: sel.def, lvl: up.def }
+  ];
+
+  const panel = document.getElementById('upgradePanel');
+  panel.innerHTML = `<div class="upgrade-title"><span>${sel.icon} ${sel.name}</span><span>Ур. ${sel.lvl}</span></div>`;
+  stats.forEach(s => {
+    const c = cost(s.lvl);
+    const rowEl = document.createElement('div');
+    rowEl.className = 'stat-row';
+    rowEl.innerHTML = `
+      <div class="stat-info">${s.label}<span class="stat-val">${s.val}</span> (ур.${s.lvl})</div>
+      <button class="btn-up" ${save.gold < c ? 'disabled' : ''}>+1 (${c}💰)</button>
+    `;
+    rowEl.querySelector('button').onclick = () => {
+      if (save.gold >= c) {
+        save.gold -= c;
+        save.heroes[save.selected][s.key]++;
+        saveGame();
+        renderMenu();
+      }
+    };
+    panel.appendChild(rowEl);
+  });
+}
+
+// === 3. ИГРОВОЙ ДВИЖОК (20 ИГРОКОВ/БОТОВ НА 1 КАРТЕ) ===
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const mini = document.getElementById('minimap');
+const mctx = mini.getContext('2d');
+
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resize); resize();
+
+const WORLD = 2000;
+let playing = false;
+let entities = [], projectiles = [], texts = [], walls = [];
+let player = null;
+let runGold = 0;
+let lastTime = 0;
+let joy = { x: 0, y: 0, active: false };
+let skill2Cd = 0;
+
+function generateWalls() {
+  walls = [];
+  for (let i = 0; i < 18; i++) {
+    const w = 100 + Math.random() * 140;
+    const h = 40 + Math.random() * 100;
+    const x = 150 + Math.random() * (WORLD - 300 - w);
+    const y = 150 + Math.random() * (WORLD - 300 - h);
+    walls.push({ x, y, w, h });
+  }
+}
+
+function startGame() {
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('hud').style.display = 'block';
+  generateWalls();
+  entities = []; projectiles = []; texts = [];
+  runGold = 0; skill2Cd = 0;
+
+  const pStats = getHeroStats(save.selected);
+  player = {
+    id: 'player', isBot: false, x: WORLD / 2, y: WORLD / 2, r: 16,
+    ...pStats, hp: pStats.maxHp, mp: 800, maxMp: 800, slow: 0, atkCd: 0, alive: true, dirX: 1, dirY: 0
+  };
+  entities.push(player);
+
+  // Добавляем 19 ботов (всего 20 на одной карте)
+  const names = ['Skeleton', 'Shadow', 'ArcherBot', 'Knight', 'Ripper', 'Ghost', 'Viper', 'Frost'];
+  for (let i = 0; i < 19; i++) {
+    const def = HERO_DEFS[i % HERO_DEFS.length];
+    entities.push({
+      id: 'bot_' + i, isBot: true, name: names[i % names.length] + '_' + (i + 1),
+      x: 150 + Math.random() * (WORLD - 300),
+      y: 150 + Math.random() * (WORLD - 300),
+      r: 15, color: def.color, icon: def.icon,
+      maxHp: def.baseHp * 0.75, hp: def.baseHp * 0.75,
+      atk: def.baseAtk * 0.6, spd: def.baseSpd * 0.7, def: def.baseDef,
+      range: def.range, slow: 0, atkCd: Math.random() * 1.5, alive: true,
+      vx: 0, vy: 0, wanderT: 0
+    });
+  }
+
+  playing = true;
+  lastTime = performance.now();
+  requestAnimationFrame(loop);
+}
+
+function addText(x, y, text, color) {
+  texts.push({ x, y, text, color, life: 0.9, vy: -45 });
+}
+
+function castPrimary(attacker, tx, ty) {
+  const dx = tx - attacker.x, dy = ty - attacker.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const nx = dx / dist, ny = dy / dist;
+
+  if (attacker.range < 100) {
+    // Ближний бой — урон по области
+    entities.forEach(e => {
+      if (!e.alive || e === attacker) return;
+      if (Math.hypot(e.x - attacker.x, e.y - attacker.y) <= attacker.range + 35) {
+        dealDamage(attacker, e, attacker.atk);
+      }
+    });
+    addText(attacker.x, attacker.y - 20, '⚔', '#fff');
+  } else {
+    projectiles.push({
+      owner: attacker, x: attacker.x, y: attacker.y,
+      vx: nx * 520, vy: ny * 520, r: 7, dmg: attacker.atk,
+      color: attacker.isBot ? '#ff5555' : '#00d2ff', life: 0.9, slow: false
+    });
+  }
+}
+
+function dealDamage(attacker, target, raw) {
+  const dmg = Math.max(10, Math.round(raw - target.def));
+  target.hp -= dmg;
+  addText(target.x + (Math.random() - 0.5) * 18, target.y - 22, dmg, attacker === player ? '#ffd94a' : '#ff6666');
+  if (target.hp <= 0 && target.alive) {
+    target.alive = false;
+    if (attacker === player) {
+      const reward = 45;
+      runGold += reward;
+      save.gold += reward;
+      saveGame();
+      addText(target.x, target.y - 36, `+${reward}💰`, '#2ecc71');
+    }
+    if (target === player) {
+      setTimeout(() => exitToMenu(), 1200);
+    }
+  }
+}
+
+function exitToMenu() {
+  playing = false;
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('menu').style.display = 'flex';
+  renderMenu();
+}
+
+// === 4. ИГРОВОЙ ЦИКЛ ===
+function loop(now) {
+  if (!playing) return;
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function update(dt) {
+  if (skill2Cd > 0) skill2Cd -= dt;
+  const cdEl = document.getElementById('cd2');
+  cdEl.textContent = skill2Cd > 0 ? Math.ceil(skill2Cd) : '';
+  cdEl.style.height = skill2Cd > 0 ? '100%' : '0%';
+
+  // Движение игрока
+  if (player.alive) {
+    player.atkCd = Math.max(0, player.atkCd - dt);
+    player.mp = Math.min(player.maxMp, player.mp + 18 * dt);
+    const spd = player.spd * (player.slow > 0 ? 0.55 : 1);
+    if (joy.active) {
+      player.x = Math.max(20, Math.min(WORLD - 20, player.x + joy.x * spd * dt));
+      player.y = Math.max(20, Math.min(WORLD - 20, player.y + joy.y * spd * dt));
+      player.dirX = joy.x; player.dirY = joy.y;
+    }
+  }
+
+  // ИИ ботов
+  let alive = 0;
+  entities.forEach(e => {
+    if (!e.alive) return;
+    alive++;
+    if (e.slow > 0) e.slow -= dt;
+    if (!e.isBot) return;
+
+    e.atkCd -= dt;
+    // Поиск ближайшей цели
+    let target = null, best = 9999;
+    entities.forEach(o => {
+      if (!o.alive || o === e) return;
+      const d = Math.hypot(o.x - e.x, o.y - e.y);
+      if (d < best) { best = d; target = o; }
+    });
+
+    const spd = e.spd * (e.slow > 0 ? 0.5 : 1);
+    if (target && best < 360) {
+      const dx = (target.x - e.x) / (best || 1);
+      const dy = (target.y - e.y) / (best || 1);
+      if (best > e.range * 0.8) {
+        e.x = Math.max(20, Math.min(WORLD - 20, e.x + dx * spd * dt));
+        e.y = Math.max(20, Math.min(WORLD - 20, e.y + dy * spd * dt));
+      }
+      if (e.atkCd <= 0 && best <= e.range + 20) {
+        castPrimary(e, target.x, target.y);
+        e.atkCd = 1.1 + Math.random() * 0.6;
+      }
+    } else {
+      e.wanderT -= dt;
+      if (e.wanderT <= 0) {
+        const a = Math.random() * Math.PI * 2;
+        e.vx = Math.cos(a); e.vy = Math.sin(a); e.wanderT = 2 + Math.random() * 2;
+      }
+      e.x = Math.max(20, Math.min(WORLD - 20, e.x + e.vx * spd * 0.5 * dt));
+      e.y = Math.max(20, Math.min(WORLD - 20, e.y + e.vy * spd * 0.5 * dt));
+    }
+  });
+
+  // Снаряды
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+    let hit = false;
+    for (const e of entities) {
+      if (!e.alive || e === p.owner) continue;
+      if (Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) {
+        dealDamage(p.owner, e, p.dmg);
+        if (p.slow) { e.slow = 2.5; addText(e.x, e.y - 36, 'Slow', '#3399ff'); }
+        hit = true; break;
+      }
+    }
+    if (hit || p.life <= 0) projectiles.splice(i, 1);
+  }
+
+  // Текст урона
+  for (let i = texts.length - 1; i >= 0; i--) {
+    const t = texts[i];
+    t.y += t.vy * dt; t.life -= dt;
+    if (t.life <= 0) texts.splice(i, 1);
+  }
+
+  // HUD
+  document.getElementById('aliveCount').textContent = alive;
+  document.getElementById('runGold').textContent = runGold;
+  document.getElementById('hpBar').style.width = Math.max(0, (player.hp / player.maxHp) * 100) + '%';
+  document.getElementById('hpText').textContent = `${Math.max(0, Math.round(player.hp))} / ${player.maxHp}`;
+  document.getElementById('mpBar').style.width = Math.max(0, (player.mp / player.maxMp) * 100) + '%';
+  document.getElementById('mpText').textContent = `${Math.round(player.mp)} / ${player.maxMp}`;
+}
+
+function draw() {
+  const camX = player.x - canvas.width / 2;
+  const camY = player.y - canvas.height / 2;
+
+  ctx.fillStyle = '#33343a';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Плитка подземелья
+  ctx.strokeStyle = '#25262b';
+  ctx.lineWidth = 2;
+  const step = 64;
+  const startX = -((camX % step) + step) % step;
+  const startY = -((camY % step) + step) % step;
+  for (let x = startX; x < canvas.width; x += step) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = startY; y < canvas.height; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+
+  // Границы карты
+  ctx.strokeStyle = '#ff4444'; ctx.lineWidth = 6;
+  ctx.strokeRect(-camX, -camY, WORLD, WORLD);
+
+  // Стены
+  ctx.fillStyle = '#1a1b20';
+  walls.forEach(w => ctx.fillRect(w.x - camX, w.y - camY, w.w, w.h));
+
+  // Сущности
+  entities.forEach(e => {
+    if (!e.alive) return;
+    const sx = e.x - camX, sy = e.y - camY;
+    ctx.fillStyle = e.slow > 0 ? '#2b6cb0' : e.color;
+    ctx.beginPath(); ctx.arc(sx, sy, e.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = e === player ? '#ffd94a' : '#000'; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(e.icon, sx, sy);
+
+    // HP полоска над головой
+    const bw = 34;
+    ctx.fillStyle = '#000'; ctx.fillRect(sx - bw/2, sy - e.r - 10, bw, 5);
+    ctx.fillStyle = e === player ? '#2ecc71' : '#e74c3c';
+    ctx.fillRect(sx - bw/2, sy - e.r - 10, bw * Math.max(0, e.hp / e.maxHp), 5);
+  });
+
+  // Снаряды
+  projectiles.forEach(p => {
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x - camX, p.y - camY, p.r, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Текст урона
+  texts.forEach(t => {
+    ctx.fillStyle = t.color; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(t.text, t.x - camX, t.y - camY);
+  });
+
+  // Миникарта
+  mctx.clearRect(0, 0, mini.width, mini.height);
+  const scale = mini.width / WORLD;
+  entities.forEach(e => {
+    if (!e.alive) return;
+    mctx.fillStyle = e === player ? '#00ff88' : '#ff4444';
+    mctx.fillRect(e.x * scale - 2, e.y * scale - 2, e === player ? 5 : 3, e === player ? 5 : 3);
+  });
+}
+
+// === 5. УПРАВЛЕНИЕ (ТАЧ / КНОПКИ) ===
+document.getElementById('btnPlay').onclick = startGame;
+document.getElementById('btnExit').onclick = exitToMenu;
+
+document.getElementById('btnSkill1').addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (!player.alive || player.atkCd > 0) return;
+  let target = null, best = 9999;
+  entities.forEach(o => {
+    if (!o.alive || o === player) return;
+    const d = Math.hypot(o.x - player.x, o.y - player.y);
+    if (d < best) { best = d; target = o; }
+  });
+  const tx = target ? target.x : player.x + player.dirX * 100;
+  const ty = target ? target.y : player.y + player.dirY * 100;
+  castPrimary(player, tx, ty);
+  player.atkCd = 0.3;
+});
+
+document.getElementById('btnSkill2').addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (!player.alive || skill2Cd > 0 || player.mp < 120) return;
+  player.mp -= 120;
+  skill2Cd = 4;
+  for (let i = 0; i < 8; i++) {
+    const a = (Math.PI * 2 / 8) * i;
+    projectiles.push({
+      owner: player, x: player.x, y: player.y,
+      vx: Math.cos(a) * 400, vy: Math.sin(a) * 400, r: 9,
+      dmg: player.atk * 1.15, color: '#33aaff', life: 0.7, slow: true
+    });
+  }
+});
+
+document.getElementById('btnPot').addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (!player.alive || player.mp < 80) return;
+  player.mp -= 80;
+  player.hp = Math.min(player.maxHp, player.hp + 300);
+  addText(player.x, player.y - 26, '+300 HP', '#2ecc71');
+});
+
+const joyZone = document.getElementById('joystick-zone');
+const joyStick = document.getElementById('joy-stick');
+function handleJoy(e) {
+  const t = e.touches[0];
+  const rect = joyZone.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  let dx = t.clientX - cx, dy = t.clientY - cy;
+  const d = Math.hypot(dx, dy);
+  const max = 38;
+  if (d > max) { dx = (dx / d) * max; dy = (dy / d) * max; }
+  joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+  joy.x = dx / max; joy.y = dy / max; joy.active = true;
+}
+joyZone.addEventListener('touchstart', e => { e.preventDefault(); handleJoy(e); });
+joyZone.addEventListener('touchmove', e => { e.preventDefault(); handleJoy(e); });
+joyZone.addEventListener('touchend', () => {
+  joy.active = false; joy.x = 0; joy.y = 0;
+  joyStick.style.transform = `translate(0px, 0px)`;
+});
+
+renderMenu();
+</script>
+</body>
+</html>
