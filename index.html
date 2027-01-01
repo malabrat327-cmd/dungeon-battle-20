@@ -13,7 +13,6 @@
   }
   canvas#game { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  /* Экраны меню */
   .screen {
     position: absolute; inset: 0; display: none; flex-direction: column;
     align-items: center; padding: 16px 16px 26px;
@@ -30,12 +29,18 @@
 
   .top-bar {
     width: 100%; max-width: 480px; display: flex; justify-content: space-between;
-    align-items: center; position: relative; z-index: 2; flex-shrink: 0;
+    align-items: center; gap: 8px; position: relative; z-index: 2; flex-shrink: 0;
   }
+  .top-right { display: flex; align-items: center; gap: 8px; }
   .gold-badge {
     background: rgba(255, 200, 0, 0.14); border: 1px solid #ffc800; color: #ffd94a;
-    padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 14px;
-    box-shadow: 0 0 12px rgba(255,200,0,0.2);
+    padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 13px;
+    box-shadow: 0 0 12px rgba(255,200,0,0.2); white-space: nowrap;
+  }
+  .btn-audio {
+    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,200,0,0.45);
+    color: #ffd94a; padding: 6px 10px; border-radius: 18px; font-size: 13px;
+    font-weight: bold; cursor: pointer; white-space: nowrap;
   }
   .btn-back {
     background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
@@ -137,7 +142,6 @@
   }
   .btn-up:disabled { background: #2e2e3d; color: #777; }
 
-  /* Компактный игровой HUD */
   #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none; }
   .bars {
     position: absolute; bottom: 186px; left: 14px; width: 132px;
@@ -207,6 +211,9 @@
 </head>
 <body>
 
+<!-- MP3 музыка главного экрана (положи menu.mp3 рядом с index.html) -->
+<audio id="menuMusic" src="menu.mp3" loop preload="auto"></audio>
+
 <canvas id="game"></canvas>
 <canvas id="menuBg"></canvas>
 
@@ -214,7 +221,10 @@
 <div id="homeScreen" class="screen active">
   <div class="top-bar">
     <div style="font-size:13px; color:#aaa; font-weight:bold;">Арена • 20 бойцов</div>
-    <div class="gold-badge">💰 <span class="goldDisplay">0</span></div>
+    <div class="top-right">
+      <button class="btn-audio" id="btnMusic">🔊 MP3</button>
+      <div class="gold-badge">💰 <span class="goldDisplay">0</span></div>
+    </div>
   </div>
 
   <div class="hero-welcome">
@@ -282,13 +292,74 @@
 </div>
 
 <script>
+// === 0. MP3 МУЗЫКА МЕНЮ + КОРОТКИЕ SFX ===
+const menuMusic = document.getElementById('menuMusic');
+const btnMusic = document.getElementById('btnMusic');
+let musicEnabled = true;
+let audioCtx = null;
+
+function syncMusic() {
+  if (!musicEnabled || playing) {
+    menuMusic.pause();
+    btnMusic.textContent = musicEnabled ? '🎵 Игра' : '🔇 MP3';
+    return;
+  }
+  btnMusic.textContent = '🔊 MP3';
+  menuMusic.volume = 0.45;
+  menuMusic.play().catch(() => {});
+}
+
+btnMusic.onclick = () => {
+  musicEnabled = !musicEnabled;
+  syncMusic();
+};
+
+document.addEventListener('pointerdown', () => {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  syncMusic();
+}, { passive: true });
+
+function playSfx(type) {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  if (type === 'shoot') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(160, now + 0.09);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.start(now); osc.stop(now + 0.09);
+  } else if (type === 'pickup') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(580, now);
+    osc.frequency.exponentialRampToValueAtTime(980, now + 0.14);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.start(now); osc.stop(now + 0.14);
+  } else if (type === 'freeze') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(240, now + 0.22);
+    gain.gain.setValueAtTime(0.07, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.start(now); osc.stop(now + 0.22);
+  }
+}
+
 // === 1. КОНФИГУРАЦИЯ 5 ПЕРСОНАЖЕЙ ===
 const HERO_DEFS = [
-  { id: 'warrior', name: 'Воин',    role: 'Ближний бой',    icon: '⚔️', armor: '#d63031', armorDark: '#8c1d1e', trim: '#dfe6e9', weapon: 'sword',  baseHp: 1200, baseAtk: 85,  baseSpd: 185, baseDef: 12, range: 70 },
-  { id: 'mage',    name: 'Маг',     role: 'Дальний урон',   icon: '🧙', armor: '#0984e3', armorDark: '#0652a8', trim: '#74b9ff', weapon: 'staff',  baseHp: 900,  baseAtk: 105, baseSpd: 195, baseDef: 6,  range: 290 },
-  { id: 'archer',  name: 'Лучник',  role: 'Скорость и лук', icon: '🏹', armor: '#00b894', armorDark: '#007a60', trim: '#d39e6a', weapon: 'bow',    baseHp: 950,  baseAtk: 90,  baseSpd: 225, baseDef: 8,  range: 340 },
-  { id: 'necro',   name: 'Некро',   role: 'Тёмная магия',   icon: '💀', armor: '#6c5ce7', armorDark: '#3f2b96', trim: '#d6c8ff', weapon: 'scythe', baseHp: 1000, baseAtk: 95,  baseSpd: 190, baseDef: 8,  range: 260 },
-  { id: 'paladin', name: 'Паладин', role: 'Защита / Танк',  icon: '🛡️', armor: '#f1c40f', armorDark: '#b38b00', trim: '#fff3a1', weapon: 'mace',   baseHp: 1350, baseAtk: 75,  baseSpd: 175, baseDef: 18, range: 75 }
+  { id: 'warrior', name: 'Воин',    role: 'Ближний бой',    icon: '⚔️', armor: '#d63031', armorDark: '#7a1718', trim: '#dfe6e9', weapon: 'sword',  baseHp: 1200, baseAtk: 85,  baseSpd: 185, baseDef: 12, range: 70 },
+  { id: 'mage',    name: 'Маг',     role: 'Дальний урон',   icon: '🧙', armor: '#0984e3', armorDark: '#05448c', trim: '#74b9ff', weapon: 'staff',  baseHp: 900,  baseAtk: 105, baseSpd: 195, baseDef: 6,  range: 290 },
+  { id: 'archer',  name: 'Лучник',  role: 'Скорость и лук', icon: '🏹', armor: '#00b894', armorDark: '#00634f', trim: '#d39e6a', weapon: 'bow',    baseHp: 950,  baseAtk: 90,  baseSpd: 225, baseDef: 8,  range: 340 },
+  { id: 'necro',   name: 'Некро',   role: 'Тёмная магия',   icon: '💀', armor: '#6c5ce7', armorDark: '#34217d', trim: '#d6c8ff', weapon: 'scythe', baseHp: 1000, baseAtk: 95,  baseSpd: 190, baseDef: 8,  range: 260 },
+  { id: 'paladin', name: 'Паладин', role: 'Защита / Танк',  icon: '🛡️', armor: '#f1c40f', armorDark: '#9c7800', trim: '#fff3a1', weapon: 'mace',   baseHp: 1350, baseAtk: 75,  baseSpd: 175, baseDef: 18, range: 75 }
 ];
 
 let save = JSON.parse(localStorage.getItem('dungeon_arena_save_v3')) || {
@@ -319,7 +390,7 @@ function getHeroStats(id) {
   };
 }
 
-// === 2. МУЛЬТЯШНАЯ ОТРИСОВКА ПЕРСОНАЖЕЙ ===
+// === 2. УЛЬТРА-ДЕТАЛИЗИРОВАННАЯ МУЛЬТЯШНАЯ ОТРИСОВКА ===
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const mini = document.getElementById('minimap');
@@ -338,116 +409,150 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   const bob = e.moving ? Math.sin(e.walkPhase || 0) * 2.5 : 0;
   const leg = e.moving ? Math.sin(e.walkPhase || 0) * 5.2 : 0;
   const armSwing = e.moving ? Math.cos(e.walkPhase || 0) * 2.5 : 0;
-  const outline = '#121018';
+  const outline = '#100e16';
 
   c.save(); c.translate(sx, sy); c.scale(scale, scale);
   c.lineJoin = 'round'; c.lineCap = 'round';
 
-  c.fillStyle = 'rgba(0,0,0,0.45)';
-  c.beginPath(); c.ellipse(0, 17, 14, 5.5, 0, 0, Math.PI * 2); c.fill();
+  // Тень
+  c.fillStyle = 'rgba(0,0,0,0.48)';
+  c.beginPath(); c.ellipse(0, 17.5, 14.5, 5.8, 0, 0, Math.PI * 2); c.fill();
 
-  c.fillStyle = e.armorDark || '#2d2d3d';
-  c.strokeStyle = outline; c.lineWidth = 2;
+  // Плащ с градиентом и складками
+  const capeGrad = c.createLinearGradient(0, -4, 0, 16);
+  capeGrad.addColorStop(0, e.armor);
+  capeGrad.addColorStop(1, e.armorDark || '#2d2d3d');
+  c.fillStyle = capeGrad;
+  c.strokeStyle = outline; c.lineWidth = 2.1;
   c.beginPath();
-  c.moveTo(-10, -4 + bob); c.quadraticCurveTo(-15, 6 + bob, -13, 14 + bob);
-  c.quadraticCurveTo(0, 17 + bob, 13, 14 + bob); c.quadraticCurveTo(15, 6 + bob, 10, -4 + bob);
+  c.moveTo(-10.5, -4 + bob); c.quadraticCurveTo(-16, 6 + bob, -13.5, 14.5 + bob);
+  c.quadraticCurveTo(-4, 17.5 + bob, 0, 15.5 + bob);
+  c.quadraticCurveTo(4, 17.5 + bob, 13.5, 14.5 + bob);
+  c.quadraticCurveTo(16, 6 + bob, 10.5, -4 + bob);
   c.closePath(); c.fill(); c.stroke();
 
-  c.fillStyle = '#4e342e';
-  c.beginPath(); c.roundRect(-8.5, 9 + leg * 0.45, 7, 7.5, 3); c.fill(); c.stroke();
-  c.beginPath(); c.roundRect(1.5, 9 - leg * 0.45, 7, 7.5, 3); c.fill(); c.stroke();
-
-  c.fillStyle = e.slow > 0 ? '#2b6cb0' : e.armor;
-  c.beginPath(); c.roundRect(-10.5, -6 + bob, 21, 17, 6); c.fill(); c.stroke();
-
-  c.fillStyle = 'rgba(255,255,255,0.22)';
-  c.beginPath(); c.roundRect(-8, -4 + bob, 6, 12, 3); c.fill();
-
+  // Ботинки с манжетами
   c.fillStyle = '#3e2723';
-  c.beginPath(); c.roundRect(-10.5, 4 + bob, 21, 4, 1.5); c.fill(); c.stroke();
-  c.fillStyle = '#ffd94a';
-  c.beginPath(); c.roundRect(-3.5, 3.2 + bob, 7, 5.6, 1.5); c.fill(); c.stroke();
-
+  c.beginPath(); c.roundRect(-8.8, 9 + leg * 0.45, 7.2, 8, 3); c.fill(); c.stroke();
+  c.beginPath(); c.roundRect(1.6, 9 - leg * 0.45, 7.2, 8, 3); c.fill(); c.stroke();
   c.fillStyle = e.trim;
-  c.beginPath(); c.arc(-10.5, -3 + bob, 5, 0, Math.PI * 2); c.fill(); c.stroke();
-  c.beginPath(); c.arc(10.5, -3 + bob, 5, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillRect(-8.2, 9.5 + leg * 0.45, 6, 2);
+  c.fillRect(2.2, 9.5 - leg * 0.45, 6, 2);
 
+  // Кираса с градиентом
+  const armorGrad = c.createLinearGradient(-10, -6, 10, 11);
+  armorGrad.addColorStop(0, e.slow > 0 ? '#4da6ff' : e.armor);
+  armorGrad.addColorStop(1, e.slow > 0 ? '#1b4f8c' : (e.armorDark || '#222'));
+  c.fillStyle = armorGrad;
+  c.beginPath(); c.roundRect(-10.8, -6.5 + bob, 21.6, 17.5, 6.2); c.fill(); c.stroke();
+
+  // Нагрудный блик и отделка
+  c.fillStyle = 'rgba(255,255,255,0.24)';
+  c.beginPath(); c.roundRect(-8, -4.5 + bob, 6, 11, 3); c.fill();
+  c.strokeStyle = e.trim; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(0, -5 + bob); c.lineTo(0, 3.5 + bob); c.stroke();
+
+  // Ремень + пряжка + заклёпки
+  c.strokeStyle = outline; c.lineWidth = 2;
+  c.fillStyle = '#3b2419';
+  c.beginPath(); c.roundRect(-10.8, 4 + bob, 21.6, 4.2, 1.5); c.fill(); c.stroke();
+  c.fillStyle = '#ffd94a';
+  c.beginPath(); c.roundRect(-3.6, 3.1 + bob, 7.2, 6, 1.6); c.fill(); c.stroke();
+
+  // Наплечники с заклёпками
+  [-10.8, 10.8].forEach(px => {
+    c.fillStyle = e.trim;
+    c.beginPath(); c.arc(px, -3 + bob, 5.2, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = outline;
+    c.beginPath(); c.arc(px, -3 + bob, 1.3, 0, Math.PI * 2); c.fill();
+  });
+
+  // Левая рука / Щит
   if (e.heroId === 'warrior' || e.heroId === 'paladin') {
-    c.fillStyle = e.armor; c.strokeStyle = outline; c.lineWidth = 2;
-    c.beginPath(); c.roundRect(-18.5, -4 + bob + armSwing * 0.3, 10, 14, 4); c.fill(); c.stroke();
-    c.fillStyle = e.trim; c.beginPath(); c.roundRect(-16, -1.5 + bob + armSwing * 0.3, 5, 9, 2); c.fill();
+    c.fillStyle = e.armor; c.strokeStyle = outline; c.lineWidth = 2.1;
+    c.beginPath(); c.roundRect(-19, -4.5 + bob + armSwing * 0.3, 10.5, 14.5, 4.5); c.fill(); c.stroke();
+    c.fillStyle = e.trim;
+    c.beginPath(); c.arc(-13.8, 2.8 + bob + armSwing * 0.3, 2.7, 0, Math.PI * 2); c.fill();
   } else {
-    c.fillStyle = '#f6d1b1'; c.beginPath(); c.arc(-11.5, 2.5 + bob + armSwing * 0.4, 3.6, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#f6d1b1';
+    c.beginPath(); c.arc(-11.8, 2.5 + bob + armSwing * 0.4, 3.8, 0, Math.PI * 2); c.fill(); c.stroke();
   }
 
-  c.fillStyle = e.heroId === 'necro' ? '#dcd6e8' : '#f6d1b1';
-  c.strokeStyle = outline; c.lineWidth = 2;
-  c.beginPath(); c.arc(0, -13 + bob, 9.5, 0, Math.PI * 2); c.fill(); c.stroke();
+  // Голова
+  c.fillStyle = e.heroId === 'necro' ? '#dfd9eb' : '#f6d1b1';
+  c.strokeStyle = outline; c.lineWidth = 2.1;
+  c.beginPath(); c.arc(0, -13 + bob, 9.6, 0, Math.PI * 2); c.fill(); c.stroke();
 
+  // Румянец
   if (e.heroId !== 'necro') {
-    c.fillStyle = 'rgba(255,110,110,0.32)';
-    c.beginPath(); c.ellipse(-5, -10.5 + bob, 2.2, 1.3, 0, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.ellipse(5, -10.5 + bob, 2.2, 1.3, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,105,105,0.34)';
+    c.beginPath(); c.ellipse(-5.2, -10.5 + bob, 2.3, 1.4, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(5.2, -10.5 + bob, 2.3, 1.4, 0, 0, Math.PI * 2); c.fill();
   }
 
+  // Глаза со свечением
   const eyeX = Math.cos(e.aimAngle || 0) * 1.6;
-  const eyeColor = e.heroId === 'necro' ? '#ff2a6d' : e.heroId === 'mage' ? '#00d2ff' : '#181822';
+  const eyeColor = e.heroId === 'necro' ? '#ff2a6d' : e.heroId === 'mage' ? '#00d2ff' : '#161620';
   c.fillStyle = eyeColor;
-  c.beginPath(); c.ellipse(-3.4 + eyeX, -12.5 + bob, 2.1, 2.8, 0, 0, Math.PI * 2); c.fill();
-  c.beginPath(); c.ellipse(3.4 + eyeX, -12.5 + bob, 2.1, 2.8, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(-3.5 + eyeX, -12.5 + bob, 2.3, 3, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(3.5 + eyeX, -12.5 + bob, 2.3, 3, 0, 0, Math.PI * 2); c.fill();
   c.fillStyle = '#fff';
-  c.beginPath(); c.arc(-4 + eyeX, -13.5 + bob, 0.9, 0, Math.PI * 2); c.fill();
-  c.beginPath(); c.arc(2.8 + eyeX, -13.5 + bob, 0.9, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(-4.2 + eyeX, -13.6 + bob, 1, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(2.8 + eyeX, -13.6 + bob, 1, 0, Math.PI * 2); c.fill();
 
-  c.strokeStyle = outline; c.lineWidth = 2;
+  // Головные уборы
+  c.strokeStyle = outline; c.lineWidth = 2.1;
   if (e.heroId === 'warrior') {
-    c.fillStyle = '#ff4757'; c.beginPath(); c.roundRect(-2.5, -27 + bob, 5, 9, 2.5); c.fill(); c.stroke();
-    c.fillStyle = '#b2bec3'; c.beginPath(); c.arc(0, -14.5 + bob, 10, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#dfe6e9'; c.beginPath(); c.roundRect(-10.5, -16 + bob, 21, 4, 2); c.fill(); c.stroke();
+    c.fillStyle = '#ff4757'; c.beginPath(); c.roundRect(-2.6, -28 + bob, 5.2, 10, 2.5); c.fill(); c.stroke();
+    c.fillStyle = '#b2bec3'; c.beginPath(); c.arc(0, -14.8 + bob, 10.2, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#dfe6e9'; c.beginPath(); c.roundRect(-10.8, -16.4 + bob, 21.6, 4.2, 2); c.fill(); c.stroke();
   } else if (e.heroId === 'paladin') {
     c.fillStyle = '#fff6b8';
-    c.beginPath(); c.moveTo(-8, -16 + bob); c.quadraticCurveTo(-16, -24 + bob, -10, -26 + bob); c.lineTo(-5, -19 + bob); c.closePath(); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(8, -16 + bob); c.quadraticCurveTo(16, -24 + bob, 10, -26 + bob); c.lineTo(5, -19 + bob); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#f1c40f'; c.beginPath(); c.arc(0, -14.5 + bob, 10, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#ffeaa7'; c.beginPath(); c.roundRect(-10.5, -16 + bob, 21, 4, 2); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-8, -16 + bob); c.quadraticCurveTo(-17, -25 + bob, -10.5, -27.5 + bob); c.lineTo(-5, -19.5 + bob); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(8, -16 + bob); c.quadraticCurveTo(17, -25 + bob, 10.5, -27.5 + bob); c.lineTo(5, -19.5 + bob); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#f1c40f'; c.beginPath(); c.arc(0, -14.8 + bob, 10.2, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#ffeaa7'; c.beginPath(); c.roundRect(-10.8, -16.4 + bob, 21.6, 4.2, 2); c.fill(); c.stroke();
   } else if (e.heroId === 'mage') {
-    c.fillStyle = '#0652a8'; c.beginPath(); c.ellipse(0, -16.5 + bob, 14.5, 4.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#0652a8'; c.beginPath(); c.ellipse(0, -16.8 + bob, 15, 4.6, 0, 0, Math.PI * 2); c.fill(); c.stroke();
     c.fillStyle = '#0984e3';
-    c.beginPath(); c.moveTo(-9, -17 + bob); c.quadraticCurveTo(-2, -31 + bob, 5, -31 + bob); c.quadraticCurveTo(6, -23 + bob, 9, -17 + bob); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#ffeaa7'; c.beginPath(); c.arc(0, -20.5 + bob, 2.2, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.moveTo(-9.2, -17.5 + bob); c.quadraticCurveTo(-2, -32.5 + bob, 5.5, -32 + bob); c.quadraticCurveTo(6.5, -23.5 + bob, 9.2, -17.5 + bob); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#ffeaa7'; c.beginPath(); c.arc(0, -21 + bob, 2.5, 0, Math.PI * 2); c.fill();
   } else if (e.heroId === 'necro') {
     c.fillStyle = '#3f2b96';
-    c.beginPath(); c.moveTo(-11, -13 + bob); c.quadraticCurveTo(0, -31 + bob, 11, -13 + bob); c.quadraticCurveTo(0, -18 + bob, -11, -13 + bob); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#a29bfe'; c.beginPath(); c.arc(0, -20 + bob, 2.2, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.moveTo(-11.2, -13 + bob); c.quadraticCurveTo(0, -32 + bob, 11.2, -13 + bob); c.quadraticCurveTo(0, -18.5 + bob, -11.2, -13 + bob); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#d6c8ff'; c.beginPath(); c.arc(0, -20.5 + bob, 2.4, 0, Math.PI * 2); c.fill();
   } else if (e.heroId === 'archer') {
     c.fillStyle = '#ffd94a';
-    c.beginPath(); c.moveTo(-7, -20 + bob); c.quadraticCurveTo(-15, -26 + bob, -11, -28 + bob); c.quadraticCurveTo(-7, -24 + bob, -4, -20 + bob); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-7, -20 + bob); c.quadraticCurveTo(-16, -27 + bob, -11.5, -29.5 + bob); c.quadraticCurveTo(-7, -24.5 + bob, -4, -20 + bob); c.fill(); c.stroke();
     c.fillStyle = '#009473';
-    c.beginPath(); c.arc(0, -14.5 + bob, 10, Math.PI * 0.92, Math.PI * 0.08); c.quadraticCurveTo(0, -18 + bob, -10, -14 + bob); c.fill(); c.stroke();
+    c.beginPath(); c.arc(0, -14.8 + bob, 10.2, Math.PI * 0.92, Math.PI * 0.08); c.quadraticCurveTo(0, -18.5 + bob, -10.2, -14.2 + bob); c.fill(); c.stroke();
   }
 
+  // Оружие
   c.save(); c.translate(2, 1 + bob); c.rotate(e.aimAngle || 0);
   const swing = e.atkAnim > 0 ? Math.sin(e.atkAnim * 20) * 0.75 : 0;
-  c.rotate(swing); c.strokeStyle = outline; c.lineWidth = 2;
+  c.rotate(swing); c.strokeStyle = outline; c.lineWidth = 2.1;
 
   if (e.weapon === 'sword') {
-    c.fillStyle = '#dfe6e9'; c.beginPath(); c.moveTo(9, -3.5); c.lineTo(24, -3); c.lineTo(29, 0); c.lineTo(24, 3); c.lineTo(9, 3.5); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#f1c40f'; c.beginPath(); c.roundRect(7, -7, 4, 14, 2); c.fill(); c.stroke();
+    c.fillStyle = '#eef4fa'; c.beginPath(); c.moveTo(9, -3.6); c.lineTo(25, -3.2); c.lineTo(31, 0); c.lineTo(25, 3.2); c.lineTo(9, 3.6); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = '#95a5a6'; c.lineWidth = 1; c.beginPath(); c.moveTo(11, 0); c.lineTo(26, 0); c.stroke();
+    c.strokeStyle = outline; c.lineWidth = 2.1;
+    c.fillStyle = '#f1c40f'; c.beginPath(); c.roundRect(7, -7.5, 4.5, 15, 2); c.fill(); c.stroke();
   } else if (e.weapon === 'bow') {
-    c.strokeStyle = outline; c.lineWidth = 6.5; c.beginPath(); c.arc(6, 0, 12.5, -Math.PI * 0.45, Math.PI * 0.45); c.stroke();
-    c.strokeStyle = '#a66b3a'; c.lineWidth = 3.5; c.beginPath(); c.arc(6, 0, 12.5, -Math.PI * 0.45, Math.PI * 0.45); c.stroke();
-    c.strokeStyle = '#fff'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(7.5, -12); c.lineTo(e.atkAnim > 0 ? 3 : 7.5, 0); c.lineTo(7.5, 12); c.stroke();
+    c.strokeStyle = outline; c.lineWidth = 6.8; c.beginPath(); c.arc(6, 0, 13, -Math.PI * 0.46, Math.PI * 0.46); c.stroke();
+    c.strokeStyle = '#b5763e'; c.lineWidth = 3.8; c.beginPath(); c.arc(6, 0, 13, -Math.PI * 0.46, Math.PI * 0.46); c.stroke();
+    c.strokeStyle = '#fff'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(7.5, -12.5); c.lineTo(e.atkAnim > 0 ? 2.5 : 7.5, 0); c.lineTo(7.5, 12.5); c.stroke();
   } else if (e.weapon === 'staff') {
-    c.fillStyle = '#6d4c41'; c.beginPath(); c.roundRect(6, -2.2, 20, 4.4, 2); c.fill(); c.stroke();
-    c.fillStyle = 'rgba(0,210,255,0.35)'; c.beginPath(); c.arc(26, 0, 8.5, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#00d2ff'; c.beginPath(); c.arc(26, 0, 4.8, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#6d4c41'; c.beginPath(); c.roundRect(6, -2.3, 21, 4.6, 2); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(0,210,255,0.4)'; c.beginPath(); c.arc(27, 0, 9.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#00d2ff'; c.beginPath(); c.arc(27, 0, 5.2, 0, Math.PI * 2); c.fill(); c.stroke();
   } else if (e.weapon === 'scythe') {
-    c.fillStyle = '#3f2b56'; c.beginPath(); c.roundRect(6, -2, 21, 4, 2); c.fill(); c.stroke();
-    c.fillStyle = '#d6c8ff'; c.beginPath(); c.moveTo(24, -1.5); c.quadraticCurveTo(32, 3, 29, 12); c.quadraticCurveTo(22, 6, 20, 2); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#3f2b56'; c.beginPath(); c.roundRect(6, -2.1, 22, 4.2, 2); c.fill(); c.stroke();
+    c.fillStyle = '#e2d7ff'; c.beginPath(); c.moveTo(24, -1.6); c.quadraticCurveTo(34, 3, 30, 13); c.quadraticCurveTo(22, 6.5, 20, 2); c.closePath(); c.fill(); c.stroke();
   } else if (e.weapon === 'mace') {
-    c.fillStyle = '#795548'; c.beginPath(); c.roundRect(6, -2.2, 16, 4.4, 2); c.fill(); c.stroke();
-    c.fillStyle = '#f1c40f'; c.beginPath(); c.arc(23, 0, 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = '#fff3a1'; c.beginPath(); c.arc(21.5, -1.5, 2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#795548'; c.beginPath(); c.roundRect(6, -2.3, 17, 4.6, 2); c.fill(); c.stroke();
+    c.fillStyle = '#f1c40f'; c.beginPath(); c.arc(24, 0, 7, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#fff8c4'; c.beginPath(); c.arc(22.2, -1.8, 2.2, 0, Math.PI * 2); c.fill();
   }
   c.restore();
 
@@ -460,29 +565,23 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   c.restore();
 }
 
-// === 3. ТЕКСТУРА ЗЕМЛИ (БЕЗ КВАДРАТОВ) ===
+// === 3. ТЕКСТУРА ЗЕМЛИ ===
 const groundTile = document.createElement('canvas');
 groundTile.width = 256; groundTile.height = 256;
 (function buildGroundTile() {
   const g = groundTile.getContext('2d');
-  g.fillStyle = '#181c17';
-  g.fillRect(0, 0, 256, 256);
-
-  // Мягкие пятна почвы и мха
+  g.fillStyle = '#181c17'; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 42; i++) {
     const x = Math.random() * 256, y = Math.random() * 256, r = 12 + Math.random() * 28;
     g.fillStyle = Math.random() < 0.5 ? 'rgba(34, 48, 30, 0.28)' : 'rgba(15, 16, 14, 0.35)';
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
   }
-  // Мелкие камушки
   for (let i = 0; i < 55; i++) {
     const x = Math.random() * 256, y = Math.random() * 256;
     g.fillStyle = 'rgba(90, 96, 88, 0.28)';
     g.beginPath(); g.ellipse(x, y, 2 + Math.random() * 2.5, 1.3 + Math.random() * 1.5, Math.random() * Math.PI, 0, Math.PI * 2); g.fill();
   }
-  // Тёмные травинки
-  g.strokeStyle = 'rgba(52, 86, 46, 0.38)';
-  g.lineWidth = 1.4;
+  g.strokeStyle = 'rgba(52, 86, 46, 0.38)'; g.lineWidth = 1.4;
   for (let i = 0; i < 70; i++) {
     const x = Math.random() * 256, y = Math.random() * 256;
     g.beginPath(); g.moveTo(x, y); g.lineTo(x - 2, y - 5); g.moveTo(x, y); g.lineTo(x + 3, y - 4); g.stroke();
@@ -531,6 +630,7 @@ function showScreen(id) {
   document.getElementById(id).classList.add('active');
   menuBg.style.display = id === 'homeScreen' ? 'block' : 'none';
   updateGold();
+  syncMusic();
   if (id === 'homeScreen') renderHome();
   if (id === 'selectScreen') renderSelect();
   if (id === 'upgradeScreen') renderUpgrade();
@@ -610,10 +710,10 @@ document.getElementById('openUpgrade').onclick = () => { upgradeTarget = save.se
 document.getElementById('btnConfirmSelect').onclick = () => showScreen('homeScreen');
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => showScreen('homeScreen'));
 
-// === 6. ИГРОВОЙ ДВИЖОК (КУСТЫ, БОЧКИ, КОЛЛИЗИЯ) ===
+// === 6. ИГРОВОЙ ДВИЖОК ===
 const WORLD = 2000;
 let playing = false;
-let entities = [], projectiles = [], texts = [], obstacles = [], pickups = [];
+let entities = [], projectiles = [], texts = [], obstacles = [], pickups = [], fxRings = [];
 let player = null;
 let runGold = 0, potCharges = 1, freezeCharges = 1;
 let lastTime = 0, pickupTimer = 0, skill2Cd = 0;
@@ -627,8 +727,7 @@ function generateObstacles() {
     const y = 140 + Math.random() * (WORLD - 280);
     if (Math.hypot(x - WORLD / 2, y - WORLD / 2) < 150) continue;
     obstacles.push({
-      type, x, y,
-      r: type === 'bush' ? 22 : 17,
+      type, x, y, r: type === 'bush' ? 22 : 17,
       hue: type === 'bush' ? (Math.random() < 0.5 ? '#265c2b' : '#1e4a28') : '#6e4324'
     });
   }
@@ -656,13 +755,15 @@ function spawnPickup(type) {
 }
 
 function startGame() {
+  playing = true;
+  syncMusic();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   menuBg.style.display = 'none';
   document.getElementById('hud').style.display = 'block';
   generateObstacles();
-  entities = []; projectiles = []; texts = []; pickups = [];
+  entities = []; projectiles = []; texts = []; pickups = []; fxRings = [];
   runGold = 0; potCharges = 1; freezeCharges = 1; skill2Cd = 0; pickupTimer = 0;
-  for (let i = 0; i < 10; i++) spawnPickup();
+  for (let i = 0; i < 12; i++) spawnPickup();
 
   const pStats = getHeroStats(save.selected);
   player = {
@@ -676,8 +777,7 @@ function startGame() {
     const def = HERO_DEFS[i % HERO_DEFS.length];
     entities.push({
       id: 'bot_' + i, isBot: true, heroId: def.id,
-      x: 150 + Math.random() * (WORLD - 300),
-      y: 150 + Math.random() * (WORLD - 300),
+      x: 150 + Math.random() * (WORLD - 300), y: 150 + Math.random() * (WORLD - 300),
       r: 16, armor: def.armor, armorDark: def.armorDark, trim: def.trim, weapon: def.weapon,
       maxHp: def.baseHp * 0.78, hp: def.baseHp * 0.78,
       atk: def.baseAtk * 0.58, spd: def.baseSpd * 0.72, def: def.baseDef,
@@ -686,11 +786,12 @@ function startGame() {
     });
   }
 
-  playing = true; lastTime = performance.now();
+  lastTime = performance.now();
   requestAnimationFrame(loop);
 }
 
 function addText(x, y, text, color) { texts.push({ x, y, text, color, life: 0.95, vy: -45 }); }
+function addRing(x, y, color) { fxRings.push({ x, y, r: 8, maxR: 34, color, life: 0.35 }); }
 
 function castPrimary(attacker, tx, ty) {
   const dx = tx - attacker.x, dy = ty - attacker.y;
@@ -698,6 +799,9 @@ function castPrimary(attacker, tx, ty) {
   const nx = dx / dist, ny = dy / dist;
   attacker.aimAngle = Math.atan2(ny, nx);
   attacker.atkAnim = 0.25;
+
+  if (attacker === player) playSfx('shoot');
+  addRing(attacker.x + nx * 20, attacker.y + ny * 20, attacker.isBot ? '#ff6b6b' : '#ffd94a');
 
   if (attacker.range < 100) {
     entities.forEach(e => {
@@ -707,10 +811,10 @@ function castPrimary(attacker, tx, ty) {
     addText(attacker.x + nx * 24, attacker.y + ny * 24, '⚔', '#fff');
   } else {
     projectiles.push({
-      owner: attacker, x: attacker.x + nx * 20, y: attacker.y + ny * 20,
-      vx: nx * 560, vy: ny * 560, r: 6, dmg: attacker.atk,
+      owner: attacker, x: attacker.x + nx * 22, y: attacker.y + ny * 22,
+      vx: nx * 580, vy: ny * 580, r: 6.5, dmg: attacker.atk,
       color: attacker.isBot ? '#ff5555' : (attacker.heroId === 'archer' ? '#a6ff7a' : '#40d4ff'),
-      arrow: attacker.heroId === 'archer', angle: attacker.aimAngle, life: 0.9, slow: false
+      arrow: attacker.heroId === 'archer', angle: attacker.aimAngle, life: 0.95, slow: false
     });
   }
 }
@@ -753,7 +857,7 @@ function update(dt) {
   document.getElementById('freezeCount').textContent = freezeCharges;
 
   pickupTimer += dt;
-  if (pickupTimer >= 6) { pickupTimer = 0; if (pickups.length < 14) spawnPickup(); }
+  if (pickupTimer >= 5.5) { pickupTimer = 0; if (pickups.length < 16) spawnPickup(); }
   pickups.forEach(pk => pk.pulse += dt * 4);
 
   if (player.alive) {
@@ -769,9 +873,18 @@ function update(dt) {
       player.walkPhase += dt * 14; player.moving = true;
     } else { player.moving = false; }
 
+    // Магнит и сбор предметов
     for (let i = pickups.length - 1; i >= 0; i--) {
       const pk = pickups[i];
-      if (Math.hypot(player.x - pk.x, player.y - pk.y) < player.r + pk.r + 6) {
+      const dx = player.x - pk.x, dy = player.y - pk.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 95 && dist > 1) {
+        pk.x += (dx / dist) * 240 * dt;
+        pk.y += (dy / dist) * 240 * dt;
+      }
+      if (dist < player.r + pk.r + 10) {
+        playSfx('pickup');
+        addRing(pk.x, pk.y, pk.type === 'hp' ? '#2ecc71' : '#40d4ff');
         if (pk.type === 'hp') {
           player.hp = Math.min(player.maxHp, player.hp + 250); potCharges++;
           addText(pk.x, pk.y - 16, '+250 HP / +1🧪', '#2ecc71');
@@ -847,6 +960,12 @@ function update(dt) {
     if (hit || p.life <= 0) projectiles.splice(i, 1);
   }
 
+  for (let i = fxRings.length - 1; i >= 0; i--) {
+    const r = fxRings[i]; r.life -= dt;
+    r.r += (r.maxR - r.r) * 0.25;
+    if (r.life <= 0) fxRings.splice(i, 1);
+  }
+
   for (let i = texts.length - 1; i >= 0; i--) {
     const t = texts[i]; t.y += t.vy * dt; t.life -= dt;
     if (t.life <= 0) texts.splice(i, 1);
@@ -864,25 +983,16 @@ function drawObstacle(o, sx, sy) {
   ctx.save(); ctx.translate(sx, sy);
   ctx.fillStyle = 'rgba(0,0,0,0.45)';
   ctx.beginPath(); ctx.ellipse(0, o.r * 0.65, o.r * 0.95, o.r * 0.42, 0, 0, Math.PI * 2); ctx.fill();
-
   ctx.strokeStyle = '#0d0f12'; ctx.lineWidth = 2;
   if (o.type === 'bush') {
     ctx.fillStyle = o.hue;
-    ctx.beginPath();
-    ctx.arc(-8, 2, 12, 0, Math.PI * 2);
-    ctx.arc(8, 2, 12, 0, Math.PI * 2);
-    ctx.arc(0, -6, 14, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-8, 2, 12, 0, Math.PI * 2); ctx.arc(8, 2, 12, 0, Math.PI * 2); ctx.arc(0, -6, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#3b8c3f';
     ctx.beginPath(); ctx.arc(-4, -9, 5, 0, Math.PI * 2); ctx.arc(6, -5, 4, 0, Math.PI * 2); ctx.fill();
   } else {
-    ctx.fillStyle = o.hue;
-    ctx.beginPath(); ctx.roundRect(-13, -15, 26, 30, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#2d3138';
-    ctx.fillRect(-13, -8, 26, 3.5);
-    ctx.fillRect(-13, 6, 26, 3.5);
-    ctx.fillStyle = '#9c663b';
-    ctx.beginPath(); ctx.ellipse(0, -14, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = o.hue; ctx.beginPath(); ctx.roundRect(-13, -15, 26, 30, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2d3138'; ctx.fillRect(-13, -8, 26, 3.5); ctx.fillRect(-13, 6, 26, 3.5);
+    ctx.fillStyle = '#9c663b'; ctx.beginPath(); ctx.ellipse(0, -14, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 }
@@ -891,10 +1001,8 @@ function draw() {
   const camX = player.x - canvas.width / 2;
   const camY = player.y - canvas.height / 2;
 
-  ctx.save();
-  ctx.translate(-camX, -camY);
-  ctx.fillStyle = groundPattern;
-  ctx.fillRect(camX, camY, canvas.width, canvas.height);
+  ctx.save(); ctx.translate(-camX, -camY);
+  ctx.fillStyle = groundPattern; ctx.fillRect(camX, camY, canvas.width, canvas.height);
   ctx.restore();
 
   ctx.strokeStyle = '#992222'; ctx.lineWidth = 5; ctx.strokeRect(-camX, -camY, WORLD, WORLD);
@@ -908,17 +1016,22 @@ function draw() {
     ctx.fillText(pk.type === 'hp' ? '❤️' : '❄️', sx, sy);
   });
 
-  // Сортируем кусты, бочки и персонажей по Y для глубины
   const renderList = [];
   obstacles.forEach(o => renderList.push({ y: o.y, draw: () => drawObstacle(o, o.x - camX, o.y - camY) }));
   entities.forEach(e => { if (e.alive) renderList.push({ y: e.y, draw: () => drawCharacter(ctx, e, e.x - camX, e.y - camY, 1, true) }); });
   renderList.sort((a, b) => a.y - b.y);
   renderList.forEach(item => item.draw());
 
+  fxRings.forEach(r => {
+    ctx.strokeStyle = r.color; ctx.globalAlpha = Math.max(0, r.life / 0.35);
+    ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(r.x - camX, r.y - camY, r.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
   projectiles.forEach(p => {
     const sx = p.x - camX, sy = p.y - camY;
     ctx.save(); ctx.translate(sx, sy); ctx.rotate(p.angle);
-    if (p.arrow) { ctx.fillStyle = '#e8d2a6'; ctx.fillRect(-10, -1.5, 18, 3); ctx.fillStyle = '#99ffcc'; ctx.fillRect(6, -3, 5, 6); }
+    if (p.arrow) { ctx.fillStyle = '#e8d2a6'; ctx.fillRect(-11, -1.6, 20, 3.2); ctx.fillStyle = '#99ffcc'; ctx.fillRect(6, -3.5, 6, 7); }
     else { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   });
@@ -957,6 +1070,7 @@ document.getElementById('btnSkill2').addEventListener('touchstart', e => {
   if (!player.alive || (skill2Cd > 0 && freezeCharges <= 0) || player.mp < 100) return;
   if (freezeCharges > 0) freezeCharges--;
   player.mp -= 100; skill2Cd = 4;
+  playSfx('freeze');
   for (let i = 0; i < 10; i++) {
     const a = (Math.PI * 2 / 10) * i;
     projectiles.push({ owner: player, x: player.x, y: player.y, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 8, dmg: player.atk * 1.15, color: '#33bbff', angle: a, arrow: false, life: 0.75, slow: true });
@@ -967,6 +1081,7 @@ document.getElementById('btnPot').addEventListener('touchstart', e => {
   e.preventDefault();
   if (!player.alive || potCharges <= 0) return;
   potCharges--; player.hp = Math.min(player.maxHp, player.hp + 350);
+  playSfx('pickup');
   addText(player.x, player.y - 26, '+350 HP', '#2ecc71');
 });
 
