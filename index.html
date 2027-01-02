@@ -111,14 +111,9 @@
     transition: transform 0.1s;
   }
 
-  #selectScreen {
-    background: radial-gradient(circle at 50% 10%, #5823b8 0%, #240c54 58%, #12062b 100%);
-    gap: 12px;
-  }
-
-  /* === ОКНО ПРОКАЧКИ: ВЫЕЗД ИЗ КНОПКИ В ОТДЕЛЬНОЙ РАМКЕ === */
-  #upgradeScreen {
-    --origin-x: 75%;
+  /* === ОКНА «ГЕРОИ» И «ПРОКАЧКА»: ВЫЕЗД ИЗ КНОПКИ В ОТДЕЛЬНОЙ РАМКЕ === */
+  #selectScreen, #upgradeScreen {
+    --origin-x: 50%;
     --origin-y: 84%;
     background: rgba(16, 6, 42, 0.78);
     backdrop-filter: blur(5px);
@@ -126,9 +121,9 @@
     gap: 10px;
     z-index: 30;
   }
-  #upgradeScreen.active { animation: fadeOverlay 0.24s ease-out forwards; }
+  #selectScreen.active, #upgradeScreen.active { animation: fadeOverlay 0.24s ease-out forwards; }
 
-  .upgrade-sheet-frame {
+  .sheet-frame {
     width: 100%; max-width: 480px;
     background: linear-gradient(180deg, #3c1788 0%, #200a4f 55%, #130533 100%);
     border: 3px solid #ffd43b;
@@ -144,10 +139,11 @@
     margin: auto 0;
     position: relative;
   }
-  #upgradeScreen.active .upgrade-sheet-frame {
-    animation: upgradeSheetPop 0.42s cubic-bezier(0.2, 1.28, 0.32, 1) forwards;
+  #selectScreen.active .sheet-frame,
+  #upgradeScreen.active .sheet-frame {
+    animation: sheetPopIn 0.42s cubic-bezier(0.2, 1.28, 0.32, 1) forwards;
   }
-  @keyframes upgradeSheetPop {
+  @keyframes sheetPopIn {
     0% {
       opacity: 0;
       transform: translate(0, 24px) scale(0.22);
@@ -284,13 +280,13 @@
   }
 
   .heroes-grid {
-    width: 100%; max-width: 480px; display: grid; grid-template-columns: 1fr 1fr;
-    gap: 12px; padding-bottom: 6px; touch-action: pan-y;
+    width: 100%; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; padding-bottom: 4px; touch-action: pan-y;
   }
   .hero-select-card {
     background: linear-gradient(180deg, #37167d 0%, #210c4f 100%);
     border: 2.5px solid #7f4be8; border-radius: 18px;
-    padding: 12px 8px 14px; display: flex; flex-direction: column;
+    padding: 10px 8px 12px; display: flex; flex-direction: column;
     align-items: center; justify-content: flex-start; text-align: center;
     cursor: pointer; transition: 0.12s; overflow: hidden; touch-action: pan-y;
     box-shadow: 0 5px 0 #150636;
@@ -301,11 +297,11 @@
     box-shadow: 0 5px 0 #8c5600, 0 0 18px rgba(255, 212, 59, 0.35);
   }
   .hero-preview-wrap {
-    width: 100%; height: 112px; display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 104px; display: flex; align-items: center; justify-content: center;
     margin-bottom: 4px;
   }
-  .hero-preview-wrap canvas { width: 108px; height: 108px; display: block; }
-  .hero-name { font-size: 16px; font-weight: 900; line-height: 1.2; color: #fff; text-shadow: 0 2px 0 #1a0840; }
+  .hero-preview-wrap canvas { width: 102px; height: 102px; display: block; }
+  .hero-name { font-size: 15px; font-weight: 900; line-height: 1.2; color: #fff; text-shadow: 0 2px 0 #1a0840; }
   .hero-lvl { font-size: 12px; color: #ffd43b; margin-top: 2px; font-weight: 800; }
   .hero-role { font-size: 11px; color: #4dffb8; margin-top: 3px; font-weight: 800; }
 
@@ -527,20 +523,22 @@
   </div>
 </div>
 
-<!-- 2. ВЫБОР ГЕРОЯ -->
+<!-- 2. ВЫБОР ГЕРОЯ (ОТДЕЛЬНАЯ РАМКА, ВЫЕЗЖАЮЩАЯ ИЗ КНОПКИ) -->
 <div id="selectScreen" class="screen">
-  <div class="top-bar">
-    <button class="btn-back" data-back>← Назад</button>
-    <div class="gold-badge">💰 <span class="goldDisplay">0</span></div>
+  <div class="sheet-frame">
+    <div class="top-bar">
+      <button class="btn-back" data-back>← Назад</button>
+      <div class="gold-badge">💰 <span class="goldDisplay">0</span></div>
+    </div>
+    <div class="screen-title">ВЫБОР ГЕРОЯ</div>
+    <div class="heroes-grid" id="heroesGrid"></div>
+    <button class="btn-play" id="btnConfirmSelect" style="margin-top:4px;">ВЫБРАТЬ</button>
   </div>
-  <div class="screen-title">ВЫБОР ГЕРОЯ</div>
-  <div class="heroes-grid" id="heroesGrid"></div>
-  <button class="btn-play" id="btnConfirmSelect" style="margin-top:8px;">ВЫБРАТЬ</button>
 </div>
 
 <!-- 3. ПРОКАЧКА (ОТДЕЛЬНАЯ РАМКА, ВЫЕЗЖАЮЩАЯ ИЗ КНОПКИ) -->
 <div id="upgradeScreen" class="screen">
-  <div class="upgrade-sheet-frame">
+  <div class="sheet-frame">
     <div class="top-bar">
       <button class="btn-back" data-back>← Назад</button>
       <div class="gold-badge">💰 <span class="goldDisplay">0</span></div>
@@ -1080,18 +1078,18 @@ function animateMenuBg() {
 // === 5. НАВИГАЦИЯ, ПРОКАЧКА (ДО 1000 УР.) И ЭКРАН ПОБЕДЫ ===
 function updateGold() { document.querySelectorAll('.goldDisplay').forEach(el => el.textContent = save.gold); }
 
-function setUpgradeOriginFromElement(el) {
-  const upScreen = document.getElementById('upgradeScreen');
+function setOriginFromElement(screenEl, el) {
+  if (!screenEl) return;
   if (!el) {
-    upScreen.style.setProperty('--origin-x', '50%');
-    upScreen.style.setProperty('--origin-y', '70%');
+    screenEl.style.setProperty('--origin-x', '50%');
+    screenEl.style.setProperty('--origin-y', '75%');
     return;
   }
   const r = el.getBoundingClientRect();
   const ox = Math.max(8, Math.min(92, ((r.left + r.width / 2) / window.innerWidth) * 100));
   const oy = Math.max(8, Math.min(92, ((r.top + r.height / 2) / window.innerHeight) * 100));
-  upScreen.style.setProperty('--origin-x', ox.toFixed(1) + '%');
-  upScreen.style.setProperty('--origin-y', oy.toFixed(1) + '%');
+  screenEl.style.setProperty('--origin-x', ox.toFixed(1) + '%');
+  screenEl.style.setProperty('--origin-y', oy.toFixed(1) + '%');
 }
 
 function showScreen(id) {
@@ -1129,8 +1127,8 @@ function renderSelect() {
       <div class="hero-lvl">Ур. ${st.lvl}</div>
       <div class="hero-role">${h.role}</div>
     `;
-    const cctx = setupHiDPICanvas(card.querySelector('canvas'), 108, 108);
-    drawCharacter(cctx, { ...h, heroId: h.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0, hitFlash: 0 }, 52, 62, 1.72, false);
+    const cctx = setupHiDPICanvas(card.querySelector('canvas'), 102, 102);
+    drawCharacter(cctx, { ...h, heroId: h.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0, hitFlash: 0 }, 49, 59, 1.64, false);
     card.onclick = () => { playButtonSound(); save.selected = h.id; upgradeTarget = h.id; saveGame(); renderSelect(); };
     grid.appendChild(card);
   });
@@ -1250,10 +1248,14 @@ function openVictoryScreen(champion, playerWon) {
   playVictorySound();
 }
 
-document.getElementById('openSelect').onclick = () => { playButtonSound(); showScreen('selectScreen'); };
+document.getElementById('openSelect').onclick = e => {
+  playButtonSound();
+  setOriginFromElement(document.getElementById('selectScreen'), e.currentTarget);
+  showScreen('selectScreen');
+};
 document.getElementById('openUpgrade').onclick = e => {
   playButtonSound();
-  setUpgradeOriginFromElement(e.currentTarget);
+  setOriginFromElement(document.getElementById('upgradeScreen'), e.currentTarget);
   upgradeTarget = save.selected;
   showScreen('upgradeScreen');
 };
