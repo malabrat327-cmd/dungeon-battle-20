@@ -131,7 +131,6 @@
     transition: transform 0.1s;
   }
 
-  /* === ОКНА «ГЕРОИ» И «ПРОКАЧКА»: ВЫЕЗД ИЗ КНОПКИ В ОТДЕЛЬНОЙ РАМКЕ === */
   #selectScreen, #upgradeScreen {
     --origin-x: 50%;
     --origin-y: 84%;
@@ -164,23 +163,11 @@
     animation: sheetPopIn 0.42s cubic-bezier(0.2, 1.28, 0.32, 1) forwards;
   }
   @keyframes sheetPopIn {
-    0% {
-      opacity: 0;
-      transform: translate(0, 24px) scale(0.22);
-      border-color: #fff3a1;
-    }
-    68% {
-      opacity: 1;
-      transform: translate(0, -4px) scale(1.03);
-    }
-    100% {
-      opacity: 1;
-      transform: translate(0, 0) scale(1);
-      border-color: #ffd43b;
-    }
+    0% { opacity: 0; transform: translate(0, 24px) scale(0.22); border-color: #fff3a1; }
+    68% { opacity: 1; transform: translate(0, -4px) scale(1.03); }
+    100% { opacity: 1; transform: translate(0, 0) scale(1); border-color: #ffd43b; }
   }
 
-  /* === ОКНО ПОБЕДЫ ПОВЕРХ КАРТЫ В ЕДИНОЙ ТАБЛИЧКЕ === */
   #victoryScreen {
     justify-content: center;
     background: rgba(14, 5, 36, 0.72);
@@ -190,10 +177,7 @@
     padding: 14px;
   }
   #victoryScreen.active { animation: fadeOverlay 0.28s ease-out forwards; }
-  @keyframes fadeOverlay {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
+  @keyframes fadeOverlay { from { opacity: 0; } to { opacity: 1; } }
 
   .victory-sheet {
     width: 100%; max-width: 480px;
@@ -208,13 +192,8 @@
     display: flex; flex-direction: column; gap: 12px;
     max-height: 92dvh; overflow-y: auto;
   }
-  #victoryScreen.active .victory-sheet {
-    animation: popInOverlay 0.42s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
-  }
-  @keyframes popInOverlay {
-    0% { opacity: 0; transform: translateY(36px) scale(0.88); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
+  #victoryScreen.active .victory-sheet { animation: popInOverlay 0.42s cubic-bezier(0.22, 1.28, 0.36, 1) forwards; }
+  @keyframes popInOverlay { from { opacity: 0; transform: translateY(36px) scale(0.88); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
   .victory-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .victory-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -343,9 +322,7 @@
     50% { box-shadow: 0 3px 0 #8c5600, 0 0 18px rgba(255, 212, 59, 0.75); }
   }
 
-  .upgrade-list {
-    width: 100%; display: flex; flex-direction: column; gap: 9px;
-  }
+  .upgrade-list { width: 100%; display: flex; flex-direction: column; gap: 9px; }
   .hero-banner-card {
     background: linear-gradient(180deg, #3c178a 0%, #220b54 100%);
     border: 2.5px solid #ffd43b; border-radius: 16px; padding: 10px 14px;
@@ -355,12 +332,9 @@
   }
 
   .upgrade-card {
-    --accent: #4dffb8;
-    --accent-glow: rgba(77, 255, 184, 0.35);
+    --accent: #4dffb8; --accent-glow: rgba(77, 255, 184, 0.35);
     background: linear-gradient(135deg, rgba(58, 22, 133, 0.96) 0%, rgba(26, 9, 66, 0.98) 100%);
-    border: 2.5px solid var(--accent);
-    border-radius: 18px;
-    padding: 11px 13px;
+    border: 2.5px solid var(--accent); border-radius: 18px; padding: 11px 13px;
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
     box-shadow: 0 5px 0 #140536, 0 0 14px var(--accent-glow);
     position: relative; overflow: visible;
@@ -371,15 +345,8 @@
   .upgrade-card:nth-child(4) { --accent: #4cc9f0; --accent-glow: rgba(76, 201, 240, 0.35); }
   .upgrade-card:nth-child(5) { --accent: #ffd43b; --accent-glow: rgba(255, 212, 59, 0.35); }
 
-  .upgrade-card.is-bought {
-    animation: cardBuyPulse 0.42s cubic-bezier(0.2, 1.3, 0.35, 1);
-    box-shadow: 0 5px 0 #140536, 0 0 28px #ffe35c;
-  }
-  @keyframes cardBuyPulse {
-    0% { transform: scale(1); }
-    40% { transform: scale(1.03); }
-    100% { transform: scale(1); }
-  }
+  .upgrade-card.is-bought { animation: cardBuyPulse 0.42s cubic-bezier(0.2, 1.3, 0.35, 1); box-shadow: 0 5px 0 #140536, 0 0 28px #ffe35c; }
+  @keyframes cardBuyPulse { 0% { transform: scale(1); } 40% { transform: scale(1.03); } 100% { transform: scale(1); } }
 
   .upgrade-meta { display: flex; flex-direction: column; gap: 3px; }
   .upgrade-name { font-size: 14px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 #17063d; }
@@ -393,56 +360,25 @@
     box-shadow: 0 4px 0 #08522b;
     transition: transform 0.1s ease, filter 0.12s ease, box-shadow 0.12s ease;
   }
-  .btn-up:not(:disabled):active,
-  .btn-up.is-pressing {
-    transform: translateY(3px) scale(0.92);
-    box-shadow: 0 1px 0 #08522b;
-    filter: brightness(1.18);
-  }
-  .btn-up.is-bought {
-    animation: buyBtnFlash 0.38s ease-out;
-    background: linear-gradient(180deg, #fff3a1 0%, #34e08a 60%, #139954 100%);
-    border-color: #ffffff;
-  }
-  @keyframes buyBtnFlash {
-    0% { box-shadow: 0 0 0 0 rgba(255, 227, 92, 0.95), 0 4px 0 #08522b; }
-    100% { box-shadow: 0 0 0 16px rgba(255, 227, 92, 0), 0 4px 0 #08522b; }
-  }
-  .btn-up:disabled {
-    background: #362857; border-color: #5b4985; color: #9a8cb8;
-    box-shadow: none; cursor: default;
-  }
+  .btn-up:not(:disabled):active, .btn-up.is-pressing { transform: translateY(3px) scale(0.92); box-shadow: 0 1px 0 #08522b; filter: brightness(1.18); }
+  .btn-up.is-bought { animation: buyBtnFlash 0.38s ease-out; background: linear-gradient(180deg, #fff3a1 0%, #34e08a 60%, #139954 100%); border-color: #ffffff; }
+  @keyframes buyBtnFlash { 0% { box-shadow: 0 0 0 0 rgba(255, 227, 92, 0.95), 0 4px 0 #08522b; } 100% { box-shadow: 0 0 0 16px rgba(255, 227, 92, 0), 0 4px 0 #08522b; } }
+  .btn-up:disabled { background: #362857; border-color: #5b4985; color: #9a8cb8; box-shadow: none; cursor: default; }
 
   .buy-float {
-    position: absolute; right: 6px; top: -18px;
-    font-size: 12px; font-weight: 900; color: #ffe35c;
-    text-shadow: 0 2px 0 #1b064d;
-    pointer-events: none; white-space: nowrap;
+    position: absolute; right: 6px; top: -18px; font-size: 12px; font-weight: 900; color: #ffe35c;
+    text-shadow: 0 2px 0 #1b064d; pointer-events: none; white-space: nowrap;
     animation: buyFloatUp 0.72s ease-out forwards;
   }
-  @keyframes buyFloatUp {
-    0% { opacity: 0; transform: translateY(6px) scale(0.8); }
-    25% { opacity: 1; transform: translateY(-2px) scale(1.12); }
-    100% { opacity: 0; transform: translateY(-26px) scale(0.95); }
-  }
+  @keyframes buyFloatUp { 0% { opacity: 0; transform: translateY(6px) scale(0.8); } 25% { opacity: 1; transform: translateY(-2px) scale(1.12); } 100% { opacity: 0; transform: translateY(-26px) scale(0.95); } }
 
   #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none; }
-  .bars {
-    position: absolute; top: 52px; left: 12px; width: 174px;
-    pointer-events: none; display: flex; flex-direction: column; gap: 5px;
-  }
-  .bar-bg {
-    width: 100%; height: 16px; background: #1a0940;
-    border: 2px solid #ffd43b; border-radius: 8px;
-    position: relative; overflow: hidden; box-shadow: 0 3px 0 #4d2600;
-  }
+  .bars { position: absolute; top: 52px; left: 12px; width: 174px; pointer-events: none; display: flex; flex-direction: column; gap: 5px; }
+  .bar-bg { width: 100%; height: 16px; background: #1a0940; border: 2px solid #ffd43b; border-radius: 8px; position: relative; overflow: hidden; box-shadow: 0 3px 0 #4d2600; }
   .bar-fill { height: 100%; transition: width 0.1s; }
   .hp-fill { background: linear-gradient(90deg, #c9184a, #ff595e); }
   .mp-fill { background: linear-gradient(90deg, #3a0ca3, #4cc9f0); }
-  .bar-text {
-    position: absolute; inset: 0; text-align: center; font-size: 10px;
-    line-height: 12px; font-weight: 900; text-shadow: 0 1px 2px #000;
-  }
+  .bar-text { position: absolute; inset: 0; text-align: center; font-size: 10px; line-height: 12px; font-weight: 900; text-shadow: 0 1px 2px #000; }
 
   .top-info {
     position: absolute; top: 10px; left: 12px; font-size: 13px; font-weight: 900;
@@ -457,51 +393,18 @@
     padding: 6px 11px; font-size: 12px; font-weight: 900; box-shadow: 0 3px 0 #59061b;
   }
 
-  #minimap {
-    position: absolute; top: 10px; right: 10px; width: 104px; height: 104px;
-    border: 2.5px solid #ffd43b; background: rgba(20, 8, 52, 0.9);
-    border-radius: 10px; box-shadow: 0 4px 0 #6e3d00;
-  }
+  #minimap { position: absolute; top: 10px; right: 10px; width: 104px; height: 104px; border: 2.5px solid #ffd43b; background: rgba(20, 8, 52, 0.9); border-radius: 10px; box-shadow: 0 4px 0 #6e3d00; }
 
-  .skills-pad {
-    position: absolute; bottom: 16px; right: 12px; display: flex; gap: 7px;
-    pointer-events: auto; align-items: flex-end; touch-action: none;
-  }
-  .skill-btn {
-    width: 54px; height: 54px; border-radius: 14px; border: 2.5px solid #ffd43b;
-    background: linear-gradient(180deg, #5c28c4 0%, #2d106b 100%);
-    color: #fff; font-size: 22px; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; position: relative;
-    overflow: hidden; touch-action: none; box-shadow: 0 4px 0 #18063d;
-  }
+  .skills-pad { position: absolute; bottom: 16px; right: 12px; display: flex; gap: 7px; pointer-events: auto; align-items: flex-end; touch-action: none; }
+  .skill-btn { width: 54px; height: 54px; border-radius: 14px; border: 2.5px solid #ffd43b; background: linear-gradient(180deg, #5c28c4 0%, #2d106b 100%); color: #fff; font-size: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; touch-action: none; box-shadow: 0 4px 0 #18063d; }
   .skill-btn canvas.btn-icon { width: 34px; height: 34px; display: block; pointer-events: none; }
-  .skill-btn.big {
-    width: 64px; height: 64px; font-size: 28px; border-color: #fff3a1;
-    background: linear-gradient(180deg, #ffe35c 0%, #ff7b00 100%);
-    box-shadow: 0 5px 0 #9e4500;
-  }
-  .badge {
-    position: absolute; top: 2px; right: 3px; font-size: 10px; font-weight: 900;
-    background: #1a0940; color: #4dffb8; padding: 0 4px; border-radius: 6px; border: 1px solid #ffd43b;
-  }
-  .cd-overlay {
-    position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.75);
-    display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900;
-  }
+  .skill-btn.big { width: 64px; height: 64px; font-size: 28px; border-color: #fff3a1; background: linear-gradient(180deg, #ffe35c 0%, #ff7b00 100%); box-shadow: 0 5px 0 #9e4500; }
+  .badge { position: absolute; top: 2px; right: 3px; font-size: 10px; font-weight: 900; background: #1a0940; color: #4dffb8; padding: 0 4px; border-radius: 6px; border: 1px solid #ffd43b; }
+  .cd-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; }
 
-  #joystick-zone {
-    position: absolute; bottom: 24px; left: 10px; width: 136px; height: 136px;
-    pointer-events: auto; touch-action: none;
-  }
-  #joy-base {
-    position: absolute; width: 100px; height: 100px; left: 18px; top: 18px;
-    border-radius: 50%; background: rgba(68, 28, 158, 0.45); border: 2.5px solid #c69eff;
-  }
-  #joy-stick {
-    position: absolute; width: 46px; height: 46px; left: 45px; top: 45px;
-    border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3a1, #ff9900);
-    border: 2px solid #fff; box-shadow: 0 3px 0 #7a3800;
-  }
+  #joystick-zone { position: absolute; bottom: 24px; left: 10px; width: 136px; height: 136px; pointer-events: auto; touch-action: none; }
+  #joy-base { position: absolute; width: 100px; height: 100px; left: 18px; top: 18px; border-radius: 50%; background: rgba(68, 28, 158, 0.45); border: 2.5px solid #c69eff; }
+  #joy-stick { position: absolute; width: 46px; height: 46px; left: 45px; top: 45px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3a1, #ff9900); border: 2px solid #fff; box-shadow: 0 3px 0 #7a3800; }
 </style>
 </head>
 <body>
@@ -532,22 +435,10 @@
       <canvas id="homePreview"></canvas>
       <div id="homeHeroName">Дед Мороз • Ур. 1</div>
       <div class="hero-stats-stack">
-        <div class="stat-plate atk">
-          <span class="stat-plate-label">⚔️ Урон</span>
-          <span class="stat-plate-val" id="homeStatAtk">100</span>
-        </div>
-        <div class="stat-plate hp">
-          <span class="stat-plate-label">❤️ Здоровье</span>
-          <span class="stat-plate-val" id="homeStatHp">1250</span>
-        </div>
-        <div class="stat-plate def">
-          <span class="stat-plate-label">🛡️ Броня</span>
-          <span class="stat-plate-val" id="homeStatDef">12</span>
-        </div>
-        <div class="stat-plate spd">
-          <span class="stat-plate-label">💨 Скорость</span>
-          <span class="stat-plate-val" id="homeStatSpd">188</span>
-        </div>
+        <div class="stat-plate atk"><span class="stat-plate-label">⚔️ Урон</span><span class="stat-plate-val" id="homeStatAtk">100</span></div>
+        <div class="stat-plate hp"><span class="stat-plate-label">❤️ Здоровье</span><span class="stat-plate-val" id="homeStatHp">1250</span></div>
+        <div class="stat-plate def"><span class="stat-plate-label">🛡️ Броня</span><span class="stat-plate-val" id="homeStatDef">12</span></div>
+        <div class="stat-plate spd"><span class="stat-plate-label">💨 Скорость</span><span class="stat-plate-val" id="homeStatSpd">188</span></div>
       </div>
     </div>
   </div>
@@ -561,7 +452,7 @@
   </div>
 </div>
 
-<!-- 2. ВЫБОР ГЕРОЯ (ОТДЕЛЬНАЯ РАМКА, ВЫЕЗЖАЮЩАЯ ИЗ КНОПКИ) -->
+<!-- 2. ВЫБОР ГЕРОЯ -->
 <div id="selectScreen" class="screen">
   <div class="sheet-frame">
     <div class="top-bar">
@@ -574,7 +465,7 @@
   </div>
 </div>
 
-<!-- 3. ПРОКАЧКА (ОТДЕЛЬНАЯ РАМКА, ВЫЕЗЖАЮЩАЯ ИЗ КНОПКИ) -->
+<!-- 3. ПРОКАЧКА -->
 <div id="upgradeScreen" class="screen">
   <div class="sheet-frame">
     <div class="top-bar">
@@ -609,9 +500,7 @@
 
 <!-- 5. ИГРОВОЙ HUD -->
 <div id="hud">
-  <div class="top-info">
-    Живых: <span id="aliveCount">50</span>/50 | 💰 <span id="runGold">0</span>
-  </div>
+  <div class="top-info">Живых: <span id="aliveCount">50</span>/50 | 💰 <span id="runGold">0</span></div>
   <div class="bars">
     <div class="bar-bg"><div class="bar-fill hp-fill" id="hpBar"></div><div class="bar-text" id="hpText"></div></div>
     <div class="bar-bg"><div class="bar-fill mp-fill" id="mpBar"></div><div class="bar-text" id="mpText"></div></div>
@@ -619,9 +508,7 @@
   <button class="btn-exit" id="btnExit">Меню</button>
   <canvas id="minimap" width="104" height="104"></canvas>
 
-  <div id="joystick-zone">
-    <div id="joy-base"><div id="joy-stick"></div></div>
-  </div>
+  <div id="joystick-zone"><div id="joy-base"><div id="joy-stick"></div></div></div>
 
   <div class="skills-pad">
     <button class="skill-btn" id="btnPot"><canvas class="btn-icon" id="potIcon"></canvas><span class="badge" id="potCount">1</span></button>
@@ -638,46 +525,26 @@ const boostSfx = document.getElementById('boostSfx');
 const cnopkaSfx = document.getElementById('cnopkaSfx');
 const pobedaSfx = document.getElementById('pobedaSfx');
 const btnMusic = document.getElementById('btnMusic');
-let menuMp3Ok = false;
-let battleMp3Ok = false;
-let musicEnabled = true;
-let audioCtx = null;
-let noiseBuffer = null;
-let playing = false;
-let victoryOpen = false;
-let lastVibTime = 0;
-let bgmTimer = null;
-let bgmStep = 0;
+let menuMp3Ok = false, battleMp3Ok = false, musicEnabled = true;
+let audioCtx = null, noiseBuffer = null, playing = false, victoryOpen = false, lastVibTime = 0, bgmTimer = null, bgmStep = 0;
 
-const MENU_MELODY = [
-  523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 659.25, 523.25,
-  493.88, 587.33, 783.99, 587.33, 523.25, 659.25, 523.25, 392.00
-];
+const MENU_MELODY = [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 659.25, 523.25, 493.88, 587.33, 783.99, 587.33, 523.25, 659.25, 523.25, 392.00];
 
 function attachTrackEvents(el, setOk, label) {
-  el.addEventListener('canplaythrough', () => { setOk(true); });
-  el.addEventListener('loadeddata', () => { setOk(true); });
-  el.addEventListener('error', () => {
-    setOk(false);
-    btnMusic.textContent = `⚠️ ${label}`;
-  });
+  el.addEventListener('canplaythrough', () => setOk(true));
+  el.addEventListener('loadeddata', () => setOk(true));
+  el.addEventListener('error', () => { setOk(false); btnMusic.textContent = `⚠️ ${label}`; });
 }
-attachTrackEvents(menuMusic, v => { menuMp3Ok = v; }, 'glavnay.mp3');
-attachTrackEvents(battleMusic, v => { battleMp3Ok = v; }, 'boy.mp3');
+attachTrackEvents(menuMusic, v => menuMp3Ok = v, 'glavnay.mp3');
+attachTrackEvents(battleMusic, v => battleMp3Ok = v, 'boy.mp3');
 
 function playMp3Once(audioEl, vol = 0.85, fallbackType = null) {
   if (!musicEnabled || !audioEl) return;
   try {
-    audioEl.pause();
-    audioEl.currentTime = 0;
-    audioEl.volume = vol;
+    audioEl.pause(); audioEl.currentTime = 0; audioEl.volume = vol;
     const p = audioEl.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => { if (fallbackType) playSfx(fallbackType); });
-    }
-  } catch (_) {
-    if (fallbackType) playSfx(fallbackType);
-  }
+    if (p && typeof p.catch === 'function') p.catch(() => { if (fallbackType) playSfx(fallbackType); });
+  } catch (_) { if (fallbackType) playSfx(fallbackType); }
 }
 
 function playButtonSound() { playMp3Once(cnopkaSfx, 0.85); }
@@ -693,10 +560,7 @@ function vibrateHit(pattern) {
 }
 
 function ensureAudio() {
-  if (!audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) audioCtx = new AC();
-  }
+  if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
 }
 
@@ -714,46 +578,28 @@ function getNoiseBuffer() {
 
 function playBgmNote(freq, dur, vol, type = 'triangle') {
   if (!audioCtx || !freq) return;
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, now);
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(vol, now + 0.025);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  osc.connect(gain); gain.connect(audioCtx.destination);
-  osc.start(now); osc.stop(now + dur + 0.02);
+  const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.0001, now); gain.gain.exponentialRampToValueAtTime(vol, now + 0.025); gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + dur + 0.02);
 }
 
 function playKick(vol = 0.11) {
   if (!audioCtx) return;
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(140, now);
-  osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
-  gain.gain.setValueAtTime(vol, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-  osc.connect(gain); gain.connect(audioCtx.destination);
-  osc.start(now); osc.stop(now + 0.14);
+  const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = 'sine'; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+  gain.gain.setValueAtTime(vol, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+  osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.14);
 }
 
 function playHat(vol = 0.02) {
   const buf = getNoiseBuffer();
   if (!audioCtx || !buf) return;
-  const now = audioCtx.currentTime;
-  const src = audioCtx.createBufferSource();
+  const now = audioCtx.currentTime, src = audioCtx.createBufferSource();
   src.buffer = buf;
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = 'highpass';
-  filter.frequency.setValueAtTime(6500, now);
-  const gain = audioCtx.createGain();
-  gain.gain.setValueAtTime(vol, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-  src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-  src.start(now); src.stop(now + 0.05);
+  const filter = audioCtx.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.setValueAtTime(6500, now);
+  const gain = audioCtx.createGain(); gain.gain.setValueAtTime(vol, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+  src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); src.start(now); src.stop(now + 0.05);
 }
 
 function playBattleSynthStep(step) {
@@ -762,34 +608,21 @@ function playBattleSynthStep(step) {
   const bassSeq = [110, 110, 146.83, 130.81, 98, 98, 130.81, 123.47];
   const arpSeq  = [440, 523.25, 659.25, 783.99, 587.33, 698.46, 880, 659.25];
   const now = audioCtx.currentTime;
-
-  const bOsc = audioCtx.createOscillator();
-  const bFilter = audioCtx.createBiquadFilter();
-  const bGain = audioCtx.createGain();
-  bOsc.type = 'sawtooth';
-  bOsc.frequency.setValueAtTime(bassSeq[step % bassSeq.length], now);
-  bFilter.type = 'lowpass';
-  bFilter.frequency.setValueAtTime(360, now);
-  bGain.gain.setValueAtTime(0.05, now);
-  bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-  bOsc.connect(bFilter); bFilter.connect(bGain); bGain.connect(audioCtx.destination);
-  bOsc.start(now); bOsc.stop(now + 0.23);
+  const bOsc = audioCtx.createOscillator(), bFilter = audioCtx.createBiquadFilter(), bGain = audioCtx.createGain();
+  bOsc.type = 'sawtooth'; bOsc.frequency.setValueAtTime(bassSeq[step % bassSeq.length], now);
+  bFilter.type = 'lowpass'; bFilter.frequency.setValueAtTime(360, now);
+  bGain.gain.setValueAtTime(0.05, now); bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+  bOsc.connect(bFilter); bFilter.connect(bGain); bGain.connect(audioCtx.destination); bOsc.start(now); bOsc.stop(now + 0.23);
 
   if (step % 2 === 0) {
-    const aOsc = audioCtx.createOscillator();
-    const aGain = audioCtx.createGain();
-    aOsc.type = 'triangle';
-    aOsc.frequency.setValueAtTime(arpSeq[(step / 2) % arpSeq.length], now);
-    aGain.gain.setValueAtTime(0.032, now);
-    aGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    aOsc.connect(aGain); aGain.connect(audioCtx.destination);
-    aOsc.start(now); aOsc.stop(now + 0.19);
+    const aOsc = audioCtx.createOscillator(), aGain = audioCtx.createGain();
+    aOsc.type = 'triangle'; aOsc.frequency.setValueAtTime(arpSeq[(step / 2) % arpSeq.length], now);
+    aGain.gain.setValueAtTime(0.032, now); aGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    aOsc.connect(aGain); aGain.connect(audioCtx.destination); aOsc.start(now); aOsc.stop(now + 0.19);
   }
 }
 
-function stopBgmLoop() {
-  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
-}
+function stopBgmLoop() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
 
 function startSynthFallback() {
   stopBgmLoop();
@@ -797,9 +630,8 @@ function startSynthFallback() {
   const tempoMs = playing ? 185 : 390;
   bgmTimer = setInterval(() => {
     if (!musicEnabled || !audioCtx || audioCtx.state !== 'running' || victoryOpen) return;
-    if (playing) {
-      playBattleSynthStep(bgmStep);
-    } else {
+    if (playing) playBattleSynthStep(bgmStep);
+    else {
       const bell = MENU_MELODY[bgmStep % MENU_MELODY.length];
       playBgmNote(bell, 0.42, 0.036, 'sine');
       if (bgmStep % 4 === 0) playBgmNote(bell * 0.5, 0.75, 0.028, 'triangle');
@@ -809,143 +641,78 @@ function startSynthFallback() {
 }
 
 async function startMp3Track(active, idle, vol) {
-  idle.pause();
-  active.volume = vol;
-  try {
-    if (active.readyState === 0) active.load();
-    await active.play();
-    return true;
-  } catch (_) {
-    return false;
-  }
+  idle.pause(); active.volume = vol;
+  try { if (active.readyState === 0) active.load(); await active.play(); return true; } catch (_) { return false; }
 }
 
 function startBgmLoop() {
   stopBgmLoop();
   if (!musicEnabled) return;
   if (victoryOpen) { menuMusic.pause(); battleMusic.pause(); return; }
-  const activeTrack = playing ? battleMusic : menuMusic;
-  const idleTrack = playing ? menuMusic : battleMusic;
-  startMp3Track(activeTrack, idleTrack, playing ? 0.42 : 0.45).then(ok => {
-    if (!ok && audioCtx) startSynthFallback();
-  });
+  const activeTrack = playing ? battleMusic : menuMusic, idleTrack = playing ? menuMusic : battleMusic;
+  startMp3Track(activeTrack, idleTrack, playing ? 0.42 : 0.45).then(ok => { if (!ok && audioCtx) startSynthFallback(); });
 }
 
 function syncMusic() {
-  if (!musicEnabled) {
-    stopBgmLoop(); menuMusic.pause(); battleMusic.pause(); pobedaSfx.pause();
-    btnMusic.textContent = '🔇 Музыка';
-    return;
-  }
+  if (!musicEnabled) { stopBgmLoop(); menuMusic.pause(); battleMusic.pause(); pobedaSfx.pause(); btnMusic.textContent = '🔇 Музыка'; return; }
   btnMusic.textContent = victoryOpen ? '🏆 Победа' : (playing ? '⚔️ Бой' : '🔊 Музыка');
   startBgmLoop();
 }
 
 btnMusic.onclick = () => {
-  musicEnabled = !musicEnabled;
-  ensureAudio();
-  if (audioCtx) audioCtx.resume().then(syncMusic).catch(syncMusic);
-  else syncMusic();
+  musicEnabled = !musicEnabled; ensureAudio();
+  if (audioCtx) audioCtx.resume().then(syncMusic).catch(syncMusic); else syncMusic();
 };
 
 document.addEventListener('pointerdown', () => {
   ensureAudio();
-  if (audioCtx) {
-    audioCtx.resume().then(() => {
-      if (musicEnabled && !victoryOpen && !(playing ? battleMp3Ok : menuMp3Ok) && !bgmTimer) startBgmLoop();
-    }).catch(() => {});
-  }
+  if (audioCtx) audioCtx.resume().then(() => { if (musicEnabled && !victoryOpen && !(playing ? battleMp3Ok : menuMp3Ok) && !bgmTimer) startBgmLoop(); }).catch(() => {});
   syncMusic();
 }, { passive: true });
 
 function playSfx(type) {
   if (!audioCtx) return;
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
+  const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
   osc.connect(gain); gain.connect(audioCtx.destination);
-  if (type === 'shoot') {
-    osc.type = 'sine'; osc.frequency.setValueAtTime(640, now); osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
-    gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-    osc.start(now); osc.stop(now + 0.08);
-  } else if (type === 'hit') {
-    osc.type = 'triangle'; osc.frequency.setValueAtTime(290, now); osc.frequency.exponentialRampToValueAtTime(95, now + 0.07);
-    gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-    osc.start(now); osc.stop(now + 0.07);
-  } else if (type === 'pickup') {
-    osc.type = 'sine'; osc.frequency.setValueAtTime(580, now); osc.frequency.exponentialRampToValueAtTime(980, now + 0.14);
-    gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-    osc.start(now); osc.stop(now + 0.14);
-  } else if (type === 'freeze') {
-    osc.type = 'triangle'; osc.frequency.setValueAtTime(920, now); osc.frequency.exponentialRampToValueAtTime(280, now + 0.22);
-    gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-    osc.start(now); osc.stop(now + 0.22);
-  }
+  if (type === 'shoot') { osc.type = 'sine'; osc.frequency.setValueAtTime(640, now); osc.frequency.exponentialRampToValueAtTime(220, now + 0.08); gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08); osc.start(now); osc.stop(now + 0.08); }
+  else if (type === 'hit') { osc.type = 'triangle'; osc.frequency.setValueAtTime(290, now); osc.frequency.exponentialRampToValueAtTime(95, now + 0.07); gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07); osc.start(now); osc.stop(now + 0.07); }
+  else if (type === 'pickup') { osc.type = 'sine'; osc.frequency.setValueAtTime(580, now); osc.frequency.exponentialRampToValueAtTime(980, now + 0.14); gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14); osc.start(now); osc.stop(now + 0.14); }
+  else if (type === 'freeze') { osc.type = 'triangle'; osc.frequency.setValueAtTime(920, now); osc.frequency.exponentialRampToValueAtTime(280, now + 0.22); gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22); osc.start(now); osc.stop(now + 0.22); }
 }
 
 // === 1. КОНФИГУРАЦИЯ НОВОГОДНИХ ГЕРОЕВ ===
 const MAX_STAT_LEVEL = 1000;
-
 const HERO_DEFS = [
   { id: 'santa',      name: 'Дед Мороз',  role: 'Мощные снежки', icon: '🎅', baseHp: 1250, baseAtk: 100, baseSpd: 188, baseDef: 12, range: 320, snowColor: '#ffffff' },
   { id: 'snowmaiden', name: 'Снегурочка', role: 'Быстрый залп',  icon: '❄️', baseHp: 980,  baseAtk: 92,  baseSpd: 224, baseDef: 8,  range: 350, snowColor: '#bfefff' },
   { id: 'snowman',    name: 'Снеговик',   role: 'Плотная броня', icon: '⛄', baseHp: 1400, baseAtk: 82,  baseSpd: 176, baseDef: 18, range: 290, snowColor: '#e6f7ff' }
 ];
-
-const BOT_NAMES = [
-  'Морозко', 'Вьюга', 'Льдинка', 'Ёлка', 'Подарок', 'Сугроб', 'Буран', 'Иней', 'Холод', 'Звездочёт',
-  'Метель', 'Снежок', 'Курант', 'Санта', 'Олень', 'Гном', 'Кристалл', 'Сани', 'Узор', 'Север'
-];
+const BOT_NAMES = ['Морозко', 'Вьюга', 'Льдинка', 'Ёлка', 'Подарок', 'Сугроб', 'Буран', 'Иней', 'Холод', 'Звездочёт', 'Метель', 'Снежок', 'Курант', 'Санта', 'Олень', 'Гном', 'Кристалл', 'Сани', 'Узор', 'Север'];
 
 let save = JSON.parse(localStorage.getItem('snow_arena_save_v1')) || {
-  gold: 300,
-  selected: 'santa',
-  winners: [],
-  heroes: {
-    santa:      { atk: 1, hp: 1, spd: 1, def: 1 },
-    snowmaiden: { atk: 1, hp: 1, spd: 1, def: 1 },
-    snowman:    { atk: 1, hp: 1, spd: 1, def: 1 }
-  }
+  gold: 300, selected: 'santa', winners: [],
+  heroes: { santa: { atk: 1, hp: 1, spd: 1, def: 1 }, snowmaiden: { atk: 1, hp: 1, spd: 1, def: 1 }, snowman: { atk: 1, hp: 1, spd: 1, def: 1 } }
 };
 let upgradeTarget = save.selected;
-
 function saveGame() { localStorage.setItem('snow_arena_save_v1', JSON.stringify(save)); }
 
-function clampHeroLevels(up) {
-  ['atk', 'hp', 'spd', 'def'].forEach(k => {
-    up[k] = Math.max(1, Math.min(MAX_STAT_LEVEL, up[k] || 1));
-  });
-}
-
+function clampHeroLevels(up) { ['atk', 'hp', 'spd', 'def'].forEach(k => { up[k] = Math.max(1, Math.min(MAX_STAT_LEVEL, up[k] || 1)); }); }
 function getHeroStats(id) {
   const def = HERO_DEFS.find(h => h.id === id) || HERO_DEFS[0];
   const up = save.heroes[id] || { atk: 1, hp: 1, spd: 1, def: 1 };
   clampHeroLevels(up);
   const rawSpd = def.baseSpd + (up.spd - 1) * 10;
-  return {
-    ...def,
-    maxHp: def.baseHp + (up.hp - 1) * 140,
-    atk: def.baseAtk + (up.atk - 1) * 16,
-    spd: Math.min(540, rawSpd),
-    rawSpd,
-    def: def.baseDef + (up.def - 1) * 3,
-    lvl: Math.round((up.atk + up.hp + up.spd + up.def) / 4)
-  };
+  return { ...def, maxHp: def.baseHp + (up.hp - 1) * 140, atk: def.baseAtk + (up.atk - 1) * 16, spd: Math.min(540, rawSpd), rawSpd, def: def.baseDef + (up.def - 1) * 3, lvl: Math.round((up.atk + up.hp + up.spd + up.def) / 4) };
 }
 
-// === 2. ОТРИСОВКА ИКОНОК И МУЛЬТЯШНЫХ ПЕРСОНАЖЕЙ ===
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-const mini = document.getElementById('minimap');
-const mctx = mini.getContext('2d');
+// === 2. ОТРИСОВКА ИКОНОК И ПЕРСОНАЖЕЙ ===
+const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+const mini = document.getElementById('minimap'), mctx = mini.getContext('2d');
 
 function setupHiDPICanvas(c, cssW, cssH) {
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  c.width = cssW * dpr; c.height = cssH * dpr;
-  c.style.width = cssW + 'px'; c.style.height = cssH + 'px';
-  const context = c.getContext('2d');
-  context.scale(dpr, dpr);
-  return context;
+  c.width = cssW * dpr; c.height = cssH * dpr; c.style.width = cssW + 'px'; c.style.height = cssH + 'px';
+  const context = c.getContext('2d'); context.scale(dpr, dpr); return context;
 }
 
 function drawGreenFlask(c, size = 28) {
@@ -968,12 +735,9 @@ function drawSnowflakeIcon(c, radius = 12) {
     c.lineWidth = pass === 0 ? Math.max(3.6, radius * 0.38) : Math.max(1.8, radius * 0.19);
     for (let i = 0; i < 3; i++) {
       c.save(); c.rotate((Math.PI / 3) * i);
-      c.beginPath();
-      c.moveTo(0, -radius); c.lineTo(0, radius);
-      c.moveTo(0, -radius * 0.58); c.lineTo(-radius * 0.34, -radius * 0.3);
-      c.moveTo(0, -radius * 0.58); c.lineTo(radius * 0.34, -radius * 0.3);
-      c.moveTo(0, radius * 0.58); c.lineTo(-radius * 0.34, radius * 0.3);
-      c.moveTo(0, radius * 0.58); c.lineTo(radius * 0.34, radius * 0.3);
+      c.beginPath(); c.moveTo(0, -radius); c.lineTo(0, radius);
+      c.moveTo(0, -radius * 0.58); c.lineTo(-radius * 0.34, -radius * 0.3); c.moveTo(0, -radius * 0.58); c.lineTo(radius * 0.34, -radius * 0.3);
+      c.moveTo(0, radius * 0.58); c.lineTo(-radius * 0.34, radius * 0.3); c.moveTo(0, radius * 0.58); c.lineTo(radius * 0.34, radius * 0.3);
       c.stroke(); c.restore();
     }
   }
@@ -981,18 +745,15 @@ function drawSnowflakeIcon(c, radius = 12) {
 }
 
 (function renderHudIcons() {
-  const pCtx = setupHiDPICanvas(document.getElementById('potIcon'), 34, 34);
-  pCtx.translate(17, 17); drawGreenFlask(pCtx, 27);
-  const fCtx = setupHiDPICanvas(document.getElementById('freezeIcon'), 34, 34);
-  fCtx.translate(17, 17); drawSnowflakeIcon(fCtx, 11.5);
+  const pCtx = setupHiDPICanvas(document.getElementById('potIcon'), 34, 34); pCtx.translate(17, 17); drawGreenFlask(pCtx, 27);
+  const fCtx = setupHiDPICanvas(document.getElementById('freezeIcon'), 34, 34); fCtx.translate(17, 17); drawSnowflakeIcon(fCtx, 11.5);
 })();
 
 function drawToonEyes(c, lx, y, scaleX = 1, scaleY = 1) {
   c.save(); c.fillStyle = '#140924';
   [-4.6, 4.6].forEach(ox => {
     c.beginPath(); c.ellipse(ox + lx, y, 2.8 * scaleX, 3.6 * scaleY, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(ox + lx - 0.9, y - 1.3, 1.35, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#140924';
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(ox + lx - 0.9, y - 1.3, 1.35, 0, Math.PI * 2); c.fill(); c.fillStyle = '#140924';
   });
   c.restore();
 }
@@ -1000,12 +761,9 @@ function drawToonEyes(c, lx, y, scaleX = 1, scaleY = 1) {
 function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   const bob = e.moving ? Math.sin(e.walkPhase || 0) * 2.8 : Math.sin((animClock || 0) * 3.5) * 0.8;
   const squash = e.atkAnim > 0 ? 1 + Math.sin(e.atkAnim * 25) * 0.14 : (e.moving ? 1 + Math.cos(e.walkPhase || 0) * 0.05 : 1);
-  const stretch = 2 - squash;
-  const hitFlash = (e.hitFlash || 0) > 0;
-  const outline = '#1b0d2e';
+  const stretch = 2 - squash, hitFlash = (e.hitFlash || 0) > 0, outline = '#1b0d2e';
 
-  c.save(); c.translate(sx, sy); c.scale(scale * squash, scale * stretch);
-  c.lineJoin = 'round'; c.lineCap = 'round';
+  c.save(); c.translate(sx, sy); c.scale(scale * squash, scale * stretch); c.lineJoin = 'round'; c.lineCap = 'round';
   c.fillStyle = 'rgba(28, 56, 94, 0.25)'; c.beginPath(); c.ellipse(0, 21, 18.5, 6.8, 0, 0, Math.PI * 2); c.fill();
   c.fillStyle = '#3b1c0e'; c.strokeStyle = outline; c.lineWidth = 2.6;
   c.beginPath(); c.roundRect(-13, 11.5 + bob * 0.3, 11, 9.5, 5); c.fill(); c.stroke();
@@ -1023,22 +781,17 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
     c.fillStyle = '#6c7d8c'; c.beginPath(); c.roundRect(-12, -32 + bob, 24, 11, 3); c.fill(); c.stroke();
     c.beginPath(); c.roundRect(-14.5, -23.5 + bob, 29, 4.5, 2.5); c.fill(); c.stroke();
   } else if (e.heroId === 'snowmaiden') {
-    const coat = c.createLinearGradient(0, -10, 0, 17);
-    coat.addColorStop(0, hitFlash ? '#ffffff' : '#64d2ff'); coat.addColorStop(1, hitFlash ? '#ffe35c' : '#1b63b8');
+    const coat = c.createLinearGradient(0, -10, 0, 17); coat.addColorStop(0, hitFlash ? '#ffffff' : '#64d2ff'); coat.addColorStop(1, hitFlash ? '#ffe35c' : '#1b63b8');
     c.fillStyle = coat; c.beginPath(); c.moveTo(-14, -8 + bob); c.lineTo(14, -8 + bob); c.lineTo(18.5, 16 + bob); c.lineTo(-18.5, 16 + bob); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(-19, 11.5 + bob, 38, 6.2, 3.5); c.fill(); c.stroke();
     c.fillStyle = hitFlash ? '#fff3a1' : '#ffe4d1'; c.beginPath(); c.arc(0, -14 + bob, 12.6, 0, Math.PI * 2); c.fill(); c.stroke();
     drawToonEyes(c, lx, -14.8 + bob, 1.08, 1.15);
-    const crown = c.createLinearGradient(0, -37, 0, -20);
-    crown.addColorStop(0, '#a8f0ff'); crown.addColorStop(1, '#0077b6');
+    const crown = c.createLinearGradient(0, -37, 0, -20); crown.addColorStop(0, '#a8f0ff'); crown.addColorStop(1, '#0077b6');
     c.fillStyle = crown; c.beginPath(); c.moveTo(-14, -20 + bob); c.quadraticCurveTo(0, -39 + bob, 14, -20 + bob); c.closePath(); c.fill(); c.stroke();
   } else {
-    const coat = c.createLinearGradient(0, -10, 0, 17);
-    coat.addColorStop(0, hitFlash ? '#ffffff' : '#ff474d'); coat.addColorStop(1, hitFlash ? '#ffe35c' : '#9c101d');
+    const coat = c.createLinearGradient(0, -10, 0, 17); coat.addColorStop(0, hitFlash ? '#ffffff' : '#ff474d'); coat.addColorStop(1, hitFlash ? '#ffe35c' : '#9c101d');
     c.fillStyle = coat; c.beginPath(); c.roundRect(-16.5, -8.5 + bob, 33, 24.5, 10); c.fill(); c.stroke();
-    c.fillStyle = '#2b1912'; c.fillRect(-16, 5.5 + bob, 32, 5.5);
-    c.strokeStyle = '#ffd43b'; c.lineWidth = 2.2; c.strokeRect(-5, 4.5 + bob, 10, 7.5);
-    c.strokeStyle = outline; c.lineWidth = 2.6;
+    c.fillStyle = '#2b1912'; c.fillRect(-16, 5.5 + bob, 32, 5.5); c.strokeStyle = '#ffd43b'; c.lineWidth = 2.2; c.strokeRect(-5, 4.5 + bob, 10, 7.5); c.strokeStyle = outline; c.lineWidth = 2.6;
     c.fillStyle = hitFlash ? '#fff3a1' : '#ffd8be'; c.beginPath(); c.arc(0, -14.5 + bob, 12.8, 0, Math.PI * 2); c.fill(); c.stroke();
     drawToonEyes(c, lx, -16 + bob, 1.05, 1.12);
     c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, -7.2 + bob, 12.2, 0, Math.PI); c.closePath(); c.fill(); c.stroke();
@@ -1047,9 +800,7 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
     c.beginPath(); c.arc(19, -24.5 + bob, 5.4, 0, Math.PI * 2); c.fill(); c.stroke();
   }
 
-  const handX = Math.cos(e.aimAngle || 0) * 21;
-  const handY = 2.5 + bob + Math.sin(e.aimAngle || 0) * 12;
-  const ballR = e.atkAnim > 0 ? 5.2 : 8.2;
+  const handX = Math.cos(e.aimAngle || 0) * 21, handY = 2.5 + bob + Math.sin(e.aimAngle || 0) * 12, ballR = e.atkAnim > 0 ? 5.2 : 8.2;
   c.fillStyle = '#ffffff'; c.beginPath(); c.arc(handX, handY, ballR, 0, Math.PI * 2); c.fill(); c.stroke();
 
   if (showHp) {
@@ -1061,14 +812,11 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
   c.restore();
 }
 
-// === 3. БЕСШОВНАЯ БЕЛАЯ СНЕЖНАЯ ТЕКСТУРА ЗЕМЛИ ===
-const groundTile = document.createElement('canvas');
-groundTile.width = 256; groundTile.height = 256;
+// === 3. ТЕКСТУРА ЗЕМЛИ И СНЕГ МЕНЮ ===
+const groundTile = document.createElement('canvas'); groundTile.width = 256; groundTile.height = 256;
 (function buildGroundTile() {
-  const g = groundTile.getContext('2d');
-  const baseGrad = g.createLinearGradient(0, 0, 0, 256);
-  baseGrad.addColorStop(0, '#f3f8ff'); baseGrad.addColorStop(1, '#e1eefb');
-  g.fillStyle = baseGrad; g.fillRect(0, 0, 256, 256);
+  const g = groundTile.getContext('2d'), baseGrad = g.createLinearGradient(0, 0, 0, 256);
+  baseGrad.addColorStop(0, '#f3f8ff'); baseGrad.addColorStop(1, '#e1eefb'); g.fillStyle = baseGrad; g.fillRect(0, 0, 256, 256);
   const offsets = [-256, 0, 256];
   for (let i = 0; i < 28; i++) {
     const cx = Math.random() * 256, cy = Math.random() * 256, rx = 26 + Math.random() * 44, ry = 16 + Math.random() * 26;
@@ -1078,24 +826,11 @@ groundTile.width = 256; groundTile.height = 256;
 })();
 const groundPattern = ctx.createPattern(groundTile, 'repeat');
 
-// === 4. ПАДАЮЩИЙ СНЕГ НА ФОНЕ МЕНЮ ===
-const menuBg = document.getElementById('menuBg');
-const mbCtx = menuBg.getContext('2d');
+const menuBg = document.getElementById('menuBg'), mbCtx = menuBg.getContext('2d');
 let menuSnow = [];
-
-function resize() {
-  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-  menuBg.width = window.innerWidth; menuBg.height = window.innerHeight;
-}
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; menuBg.width = window.innerWidth; menuBg.height = window.innerHeight; }
 window.addEventListener('resize', resize); resize();
-
-for (let i = 0; i < 75; i++) {
-  menuSnow.push({
-    x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
-    r: 1.5 + Math.random() * 3.2, vy: 28 + Math.random() * 55, vx: -12 + Math.random() * 24,
-    alpha: 0.45 + Math.random() * 0.55
-  });
-}
+for (let i = 0; i < 75; i++) menuSnow.push({ x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight, r: 1.5 + Math.random() * 3.2, vy: 28 + Math.random() * 55, vx: -12 + Math.random() * 24, alpha: 0.45 + Math.random() * 0.55 });
 
 function animateMenuBg() {
   if (!playing && !victoryOpen) {
@@ -1103,39 +838,29 @@ function animateMenuBg() {
     menuSnow.forEach(p => {
       p.y += p.vy * 0.016; p.x += p.vx * 0.016;
       if (p.y > menuBg.height + 10) { p.y = -10; p.x = Math.random() * menuBg.width; }
-      if (p.x < -10) p.x = menuBg.width + 10;
-      if (p.x > menuBg.width + 10) p.x = -10;
-      mbCtx.globalAlpha = p.alpha; mbCtx.fillStyle = '#ffffff';
-      mbCtx.beginPath(); mbCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); mbCtx.fill();
+      if (p.x < -10) p.x = menuBg.width + 10; if (p.x > menuBg.width + 10) p.x = -10;
+      mbCtx.globalAlpha = p.alpha; mbCtx.fillStyle = '#ffffff'; mbCtx.beginPath(); mbCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); mbCtx.fill();
     });
     mbCtx.globalAlpha = 1;
   }
   requestAnimationFrame(animateMenuBg);
 }
 
-// === 5. НАВИГАЦИЯ, ПРОКАЧКА (ДО 1000 УР.) И ЭКРАН ПОБЕДЫ ===
+// === 4. НАВИГАЦИЯ, ПРОКАЧКА И ПОБЕДА ===
 function updateGold() { document.querySelectorAll('.goldDisplay').forEach(el => el.textContent = save.gold); }
-
 function setOriginFromElement(screenEl, el) {
   if (!screenEl) return;
-  if (!el) {
-    screenEl.style.setProperty('--origin-x', '50%');
-    screenEl.style.setProperty('--origin-y', '75%');
-    return;
-  }
+  if (!el) { screenEl.style.setProperty('--origin-x', '50%'); screenEl.style.setProperty('--origin-y', '75%'); return; }
   const r = el.getBoundingClientRect();
-  const ox = Math.max(8, Math.min(92, ((r.left + r.width / 2) / window.innerWidth) * 100));
-  const oy = Math.max(8, Math.min(92, ((r.top + r.height / 2) / window.innerHeight) * 100));
-  screenEl.style.setProperty('--origin-x', ox.toFixed(1) + '%');
-  screenEl.style.setProperty('--origin-y', oy.toFixed(1) + '%');
+  screenEl.style.setProperty('--origin-x', Math.max(8, Math.min(92, ((r.left + r.width / 2) / window.innerWidth) * 100)).toFixed(1) + '%');
+  screenEl.style.setProperty('--origin-y', Math.max(8, Math.min(92, ((r.top + r.height / 2) / window.innerHeight) * 100)).toFixed(1) + '%');
 }
 
 function showScreen(id) {
   victoryOpen = id === 'victoryScreen';
   if (!victoryOpen) { pobedaSfx.pause(); pobedaSfx.currentTime = 0; }
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  const target = document.getElementById(id);
-  target.classList.add('active');
+  document.getElementById(id).classList.add('active');
   menuBg.style.display = id === 'homeScreen' ? 'block' : 'none';
   updateGold(); syncMusic();
   if (id === 'homeScreen') renderHome();
@@ -1150,25 +875,17 @@ function renderHome() {
   document.getElementById('homeStatHp').textContent = st.maxHp;
   document.getElementById('homeStatDef').textContent = st.def;
   document.getElementById('homeStatSpd').textContent = st.spd;
-  const hp = document.getElementById('homePreview');
-  const hctx = setupHiDPICanvas(hp, 132, 132);
+  const hp = document.getElementById('homePreview'), hctx = setupHiDPICanvas(hp, 132, 132);
   hctx.clearRect(0, 0, 132, 132);
   drawCharacter(hctx, { ...st, heroId: st.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0, hitFlash: 0 }, 64, 74, 2.05, false);
 }
 
 function renderSelect() {
-  const grid = document.getElementById('heroesGrid');
-  grid.innerHTML = '';
+  const grid = document.getElementById('heroesGrid'); grid.innerHTML = '';
   HERO_DEFS.forEach(h => {
-    const st = getHeroStats(h.id);
-    const card = document.createElement('div');
+    const st = getHeroStats(h.id), card = document.createElement('div');
     card.className = 'hero-select-card' + (save.selected === h.id ? ' active' : '');
-    card.innerHTML = `
-      <div class="hero-preview-wrap"><canvas></canvas></div>
-      <div class="hero-name">${h.name}</div>
-      <div class="hero-lvl">Ур. ${st.lvl}</div>
-      <div class="hero-role">${h.role}</div>
-    `;
+    card.innerHTML = `<div class="hero-preview-wrap"><canvas></canvas></div><div class="hero-name">${h.name}</div><div class="hero-lvl">Ур. ${st.lvl}</div><div class="hero-role">${h.role}</div>`;
     const cctx = setupHiDPICanvas(card.querySelector('canvas'), 102, 102);
     drawCharacter(cctx, { ...h, heroId: h.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0, hitFlash: 0 }, 49, 59, 1.64, false);
     card.onclick = () => { playButtonSound(); save.selected = h.id; upgradeTarget = h.id; saveGame(); renderSelect(); };
@@ -1177,8 +894,7 @@ function renderSelect() {
 }
 
 function renderUpgrade(boughtKey = null, boughtCost = 0) {
-  const tabs = document.getElementById('upgradeTabs');
-  tabs.innerHTML = '';
+  const tabs = document.getElementById('upgradeTabs'); tabs.innerHTML = '';
   HERO_DEFS.forEach(h => {
     const tab = document.createElement('div');
     tab.className = 'hero-tab' + (upgradeTarget === h.id ? ' active' : '');
@@ -1186,54 +902,28 @@ function renderUpgrade(boughtKey = null, boughtCost = 0) {
     tab.onclick = () => { playButtonSound(); upgradeTarget = h.id; renderUpgrade(); };
     tabs.appendChild(tab);
   });
-
-  const sel = getHeroStats(upgradeTarget);
-  const up = save.heroes[upgradeTarget];
-  const cost = lvl => 50 + (lvl - 1) * 45;
+  const sel = getHeroStats(upgradeTarget), up = save.heroes[upgradeTarget], cost = lvl => 50 + (lvl - 1) * 45;
   const stats = [
     { key: 'atk', label: '⚔️ Урон снежков', val: sel.atk, lvl: up.atk, unit: '' },
     { key: 'hp',  label: '❤️ Здоровье (HP)', val: sel.maxHp, lvl: up.hp, unit: '' },
     { key: 'spd', label: '💨 Скорость (SPD)', val: sel.spd, lvl: up.spd, unit: sel.rawSpd > sel.spd ? ' (кап)' : '' },
     { key: 'def', label: '🛡️ Броня (DEF)', val: sel.def, lvl: up.def, unit: '' }
   ];
-
   const panel = document.getElementById('upgradePanel');
-  panel.innerHTML = `
-    <div class="hero-banner-card">
-      <span>${sel.icon} ${sel.name}</span>
-      <span>Макс. ур. ${MAX_STAT_LEVEL}</span>
-    </div>
-  `;
-
+  panel.innerHTML = `<div class="hero-banner-card"><span>${sel.icon} ${sel.name}</span><span>Макс. ур. ${MAX_STAT_LEVEL}</span></div>`;
   stats.forEach(s => {
-    const isMax = s.lvl >= MAX_STAT_LEVEL;
-    const c = cost(s.lvl);
-    const isBought = boughtKey === s.key;
-    const card = document.createElement('div');
+    const isMax = s.lvl >= MAX_STAT_LEVEL, c = cost(s.lvl), isBought = boughtKey === s.key, card = document.createElement('div');
     card.className = 'upgrade-card' + (isBought ? ' is-bought' : '');
-    card.innerHTML = `
-      <div class="upgrade-meta">
-        <div class="upgrade-name">${s.label}: ${s.val}${s.unit}</div>
-        <div class="upgrade-sub">Уровень ${s.lvl} / ${MAX_STAT_LEVEL}</div>
-      </div>
-      <button class="btn-up${isBought ? ' is-bought' : ''}" ${isMax || save.gold < c ? 'disabled' : ''}>${isMax ? 'MAX' : `+1 (${c}💰)`}</button>
-    `;
+    card.innerHTML = `<div class="upgrade-meta"><div class="upgrade-name">${s.label}: ${s.val}${s.unit}</div><div class="upgrade-sub">Уровень ${s.lvl} / ${MAX_STAT_LEVEL}</div></div><button class="btn-up${isBought ? ' is-bought' : ''}" ${isMax || save.gold < c ? 'disabled' : ''}>${isMax ? 'MAX' : `+1 (${c}💰)`}</button>`;
     const btn = card.querySelector('button');
-    if (isBought) {
-      const tag = document.createElement('span');
-      tag.className = 'buy-float';
-      tag.textContent = `▲ +1  -${boughtCost}💰`;
-      btn.appendChild(tag);
-    }
+    if (isBought) { const tag = document.createElement('span'); tag.className = 'buy-float'; tag.textContent = `▲ +1  -${boughtCost}💰`; btn.appendChild(tag); }
     btn.addEventListener('pointerdown', () => { if (!btn.disabled) btn.classList.add('is-pressing'); });
     btn.addEventListener('pointerup', () => btn.classList.remove('is-pressing'));
     btn.addEventListener('pointerleave', () => btn.classList.remove('is-pressing'));
     btn.onclick = () => {
       if (!isMax && save.gold >= c) {
-        save.gold -= c;
-        save.heroes[upgradeTarget][s.key] = Math.min(MAX_STAT_LEVEL, save.heroes[upgradeTarget][s.key] + 1);
-        saveGame(); updateGold(); renderUpgrade(s.key, c);
-        playBoostSound(); vibrateHit(18);
+        save.gold -= c; save.heroes[upgradeTarget][s.key] = Math.min(MAX_STAT_LEVEL, save.heroes[upgradeTarget][s.key] + 1);
+        saveGame(); updateGold(); renderUpgrade(s.key, c); playBoostSound(); vibrateHit(18);
       }
     };
     panel.appendChild(card);
@@ -1260,11 +950,7 @@ function openVictoryScreen(champion, playerWon) {
   const ranked = [...entities]
     .sort((a, b) => (b.alive ? 1 : 0) - (a.alive ? 1 : 0) || (b.kills || 0) - (a.kills || 0))
     .slice(0, 10)
-    .map((e, i) => ({
-      place: i + 1, name: e === player ? 'Вы (Игрок)' : e.name,
-      heroName: HERO_DEFS.find(h => h.id === e.heroId)?.name || 'Герой',
-      kills: e.kills || 0, isPlayer: e === player
-    }));
+    .map((e, i) => ({ place: i + 1, name: e === player ? 'Вы (Игрок)' : e.name, heroName: HERO_DEFS.find(h => h.id === e.heroId)?.name || 'Герой', kills: e.kills || 0, isPlayer: e === player }));
 
   save.winners = ranked; saveGame();
   document.getElementById('victoryTitle').textContent = playerWon ? 'ПОБЕДА!' : 'МАТЧ ОКОНЧЕН';
@@ -1272,17 +958,13 @@ function openVictoryScreen(champion, playerWon) {
   document.getElementById('vicKills').textContent = String(player.kills || 0);
   document.getElementById('vicGold').textContent = `+${bonus}`;
 
-  const list = document.getElementById('winnersList');
-  list.innerHTML = '';
+  const list = document.getElementById('winnersList'); list.innerHTML = '';
   ranked.forEach((w, idx) => {
     const row = document.createElement('div');
     const topClass = w.place <= 3 ? ` top-${w.place}` : '';
     row.className = 'winner-row' + topClass + (w.isPlayer ? ' is-player' : '');
     row.style.animationDelay = `${0.08 + idx * 0.045}s`;
-    row.innerHTML = `
-      <div class="winner-left">${getRankBadgeHtml(w.place)}<span class="winner-name">${w.name} (${w.heroName})</span></div>
-      <span class="kills-pill">⚔️ ${w.kills}</span>
-    `;
+    row.innerHTML = `<div class="winner-left">${getRankBadgeHtml(w.place)}<span class="winner-name">${w.name} (${w.heroName})</span></div><span class="kills-pill">⚔️ ${w.kills}</span>`;
     list.appendChild(row);
   });
 
@@ -1290,24 +972,15 @@ function openVictoryScreen(champion, playerWon) {
   playVictorySound();
 }
 
-document.getElementById('openSelect').onclick = e => {
-  playButtonSound();
-  setOriginFromElement(document.getElementById('selectScreen'), e.currentTarget);
-  showScreen('selectScreen');
-};
-document.getElementById('openUpgrade').onclick = e => {
-  playButtonSound();
-  setOriginFromElement(document.getElementById('upgradeScreen'), e.currentTarget);
-  upgradeTarget = save.selected;
-  showScreen('upgradeScreen');
-};
+document.getElementById('openSelect').onclick = e => { playButtonSound(); setOriginFromElement(document.getElementById('selectScreen'), e.currentTarget); showScreen('selectScreen'); };
+document.getElementById('openUpgrade').onclick = e => { playButtonSound(); setOriginFromElement(document.getElementById('upgradeScreen'), e.currentTarget); upgradeTarget = save.selected; showScreen('upgradeScreen'); };
 document.getElementById('btnConfirmSelect').onclick = () => { playButtonSound(); showScreen('homeScreen'); };
 document.getElementById('btnVictoryHome').onclick = () => { playButtonSound(); showScreen('homeScreen'); };
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { playButtonSound(); showScreen('homeScreen'); });
 
-// === 6. ИГРОВОЙ ДВИЖОК ===
+// === 5. ИГРОВОЙ ДВИЖОК + ЗАМЕДЛЕННЫЙ ПОСЛЕДНИЙ ВЫСТРЕЛ ===
 const WORLD = 2600, TOTAL_FIGHTERS = 50;
-let matchFinished = false;
+let matchFinished = false, slowMoTriggered = false, slowMoTimer = 0, victoryDelayTimer = 0, pendingPlayerWon = false;
 let entities = [], projectiles = [], texts = [], obstacles = [], pickups = [], fxRings = [], arenaSnow = [];
 let player = null, runGold = 0, potCharges = 1, freezeCharges = 1;
 let lastTime = 0, pickupTimer = 0, skill2Cd = 0, animClock = 0, screenShake = 0;
@@ -1334,14 +1007,13 @@ function resolveObstacles(e) {
   });
 }
 
-function spawnPickup(type) {
-  pickups.push({ type: type || (Math.random() < 0.55 ? 'hp' : 'freeze'), x: 120 + Math.random() * (WORLD - 240), y: 120 + Math.random() * (WORLD - 240), r: 14, pulse: Math.random() * Math.PI * 2 });
-}
+function spawnPickup(type) { pickups.push({ type: type || (Math.random() < 0.55 ? 'hp' : 'freeze'), x: 120 + Math.random() * (WORLD - 240), y: 120 + Math.random() * (WORLD - 240), r: 14, pulse: Math.random() * Math.PI * 2 }); }
 
 function startGame() {
   ensureAudio(); playButtonSound(); pobedaSfx.pause(); pobedaSfx.currentTime = 0;
-  victoryOpen = false; playing = true; matchFinished = false; animClock = 0; screenShake = 0; bgmStep = 0;
-  syncMusic(); document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  victoryOpen = false; playing = true; matchFinished = false; slowMoTriggered = false; slowMoTimer = 0; victoryDelayTimer = 0; pendingPlayerWon = false;
+  animClock = 0; screenShake = 0; bgmStep = 0; syncMusic();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   menuBg.style.display = 'none'; document.getElementById('hud').style.display = 'block';
   generateObstacles(); entities = []; projectiles = []; texts = []; pickups = []; fxRings = [];
   runGold = 0; potCharges = 1; freezeCharges = 1; skill2Cd = 0; pickupTimer = 0;
@@ -1369,25 +1041,52 @@ function throwSnowball(attacker, tx, ty, slow = false, dmgMult = 1) {
   projectiles.push({ owner: attacker, x: attacker.x + nx * 20, y: attacker.y + ny * 20, vx: nx * 560, vy: ny * 560, r: slow ? 9 : 7.8, dmg: attacker.atk * dmgMult, color: slow ? '#70e1ff' : (attacker.snowColor || '#ffffff'), angle: attacker.aimAngle, life: 0.98, slow });
 }
 
+function triggerFinalSlowMo(playerWon) {
+  if (slowMoTriggered) return;
+  slowMoTriggered = true;
+  slowMoTimer = 1.05;
+  victoryDelayTimer = 0.85;
+  pendingPlayerWon = playerWon;
+  screenShake = Math.max(screenShake, 10);
+  addText(player.x, player.y - 68, '❄️ SLOW-MO!', '#70e1ff');
+}
+
 function dealDamage(attacker, target, raw) {
+  const aliveBefore = entities.filter(e => e.alive).length;
   const dmg = Math.max(10, Math.round(raw - target.def));
   target.hp -= dmg; target.hitFlash = 0.14; addRing(target.x, target.y, '#ffffff');
   addText(target.x + (Math.random() - 0.5) * 18, target.y - 26, dmg, attacker === player ? '#ffe35c' : '#ff5555');
   if (attacker === player) { playSfx('hit'); vibrateHit(22); screenShake = Math.max(screenShake, 4.5); }
   else if (target === player) { playSfx('hit'); vibrateHit([35, 20, 45]); screenShake = Math.max(screenShake, 8); }
+
   if (target.hp <= 0 && target.alive) {
     target.alive = false; attacker.kills = (attacker.kills || 0) + 1;
     if (attacker === player) { const reward = 45; runGold += reward; save.gold += reward; saveGame(); vibrateHit([30, 25, 65]); addText(target.x, target.y - 42, `+${reward}💰`, '#34e08a'); }
-    if (target === player && !matchFinished) { matchFinished = true; setTimeout(() => openVictoryScreen(entities.find(e => e.alive) || attacker, false), 900); }
+    if (aliveBefore <= 2 && !matchFinished) {
+      matchFinished = true;
+      const won = target !== player && player.alive;
+      triggerFinalSlowMo(won);
+    }
   }
 }
 
-function exitToMenu() { playing = false; playButtonSound(); document.getElementById('hud').style.display = 'none'; bgmStep = 0; showScreen('homeScreen'); }
-function loop(now) { if (!playing) return; const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now; animClock += dt; update(dt); draw(); requestAnimationFrame(loop); }
+function exitToMenu() { playing = false; slowMoTimer = 0; victoryDelayTimer = 0; playButtonSound(); document.getElementById('hud').style.display = 'none'; bgmStep = 0; showScreen('homeScreen'); }
+function loop(now) {
+  if (!playing) return;
+  const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  const timeScale = slowMoTimer > 0 ? 0.22 : 1;
+  const dt = rawDt * timeScale;
+  animClock += dt;
+  if (slowMoTimer > 0) slowMoTimer = Math.max(0, slowMoTimer - rawDt);
+  update(dt, rawDt);
+  draw();
+  requestAnimationFrame(loop);
+}
 
-function update(dt) {
+function update(dt, rawDt) {
   if (skill2Cd > 0) skill2Cd -= dt;
-  if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
+  if (screenShake > 0) screenShake = Math.max(0, screenShake - rawDt * 24);
   const cdEl = document.getElementById('cd2'); cdEl.textContent = skill2Cd > 0 ? Math.ceil(skill2Cd) : ''; cdEl.style.height = skill2Cd > 0 ? '100%' : '0%';
   document.getElementById('potCount').textContent = potCharges; document.getElementById('freezeCount').textContent = freezeCharges;
   arenaSnow.forEach(p => { p.y += p.vy * dt; p.x += p.vx * dt; if (p.y > canvas.height + 10) { p.y = -10; p.x = Math.random() * canvas.width; } if (p.x < -10) p.x = canvas.width + 10; if (p.x > canvas.width + 10) p.x = -10; });
@@ -1438,7 +1137,16 @@ function update(dt) {
     }
   });
 
-  if (alive <= 1 && !matchFinished) { matchFinished = true; const playerWon = player.alive && alive === 1; setTimeout(() => openVictoryScreen(lastAlive || player, playerWon), 700); }
+  if (matchFinished && victoryDelayTimer > 0) {
+    victoryDelayTimer -= rawDt;
+    if (victoryDelayTimer <= 0) {
+      openVictoryScreen(lastAlive || player, pendingPlayerWon);
+      return;
+    }
+  } else if (alive <= 1 && !matchFinished) {
+    matchFinished = true;
+    triggerFinalSlowMo(player.alive && alive === 1);
+  }
 
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
@@ -1495,12 +1203,22 @@ function draw() {
   texts.forEach(t => { ctx.fillStyle = t.color; ctx.font = '900 16px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = '#1b1029'; ctx.lineWidth = 3; ctx.strokeText(t.text, t.x - camX, t.y - camY); ctx.fillText(t.text, t.x - camX, t.y - camY); });
   ctx.fillStyle = 'rgba(255,255,255,0.85)'; arenaSnow.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
 
+  if (slowMoTimer > 0) {
+    const vig = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width * 0.2, canvas.width / 2, canvas.height / 2, canvas.width * 0.72);
+    vig.addColorStop(0, 'rgba(76, 201, 240, 0)');
+    vig.addColorStop(1, `rgba(42, 128, 224, ${Math.min(0.42, slowMoTimer * 0.45)})`);
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.save(); ctx.font = '900 28px Trebuchet MS, sans-serif'; ctx.textAlign = 'center';
+    ctx.strokeStyle = '#140838'; ctx.lineWidth = 5; ctx.fillStyle = '#a8f0ff';
+    ctx.strokeText('SLOW-MO', canvas.width / 2, 124); ctx.fillText('SLOW-MO', canvas.width / 2, 124); ctx.restore();
+  }
+
   mctx.clearRect(0, 0, mini.width, mini.height); const scale = mini.width / WORLD;
   pickups.forEach(pk => { mctx.fillStyle = pk.type === 'hp' ? '#34e08a' : '#4cc9f0'; mctx.fillRect(pk.x * scale - 1.5, pk.y * scale - 1.5, 3, 3); });
   entities.forEach(e => { if (e.alive) { mctx.fillStyle = e === player ? '#ffe35c' : '#ff4d6d'; mctx.fillRect(e.x * scale - 2, e.y * scale - 2, e === player ? 5 : 3, e === player ? 5 : 3); } });
 }
 
-// === 7. УПРАВЛЕНИЕ ===
+// === 6. УПРАВЛЕНИЕ ===
 document.getElementById('btnPlay').onclick = startGame;
 document.getElementById('btnExit').onclick = exitToMenu;
 
