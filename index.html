@@ -152,14 +152,85 @@
   .hero-tab {
     min-width: 96px; background: #261059; border: 2px solid #7542de; border-radius: 13px;
     padding: 8px 6px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 900;
-    flex-shrink: 0; box-shadow: 0 3px 0 #140633;
+    flex-shrink: 0; box-shadow: 0 3px 0 #140633; transition: transform 0.16s, border-color 0.16s;
   }
   .hero-tab.active {
     border-color: #ffd43b; background: #4d20a8; color: #ffe875;
-    box-shadow: 0 3px 0 #8c5600;
+    box-shadow: 0 3px 0 #8c5600; animation: tabPulse 2s ease-in-out infinite;
+  }
+  @keyframes tabPulse {
+    0%, 100% { box-shadow: 0 3px 0 #8c5600, 0 0 8px rgba(255, 212, 59, 0.35); }
+    50% { box-shadow: 0 3px 0 #8c5600, 0 0 18px rgba(255, 212, 59, 0.75); }
   }
 
-  .upgrade-panel, .victory-card {
+  /* === ОТДЕЛЬНЫЕ АНИМИРОВАННЫЕ РАМКИ ПРОКАЧКИ === */
+  .upgrade-list {
+    width: 100%; max-width: 480px; display: flex; flex-direction: column;
+    gap: 10px; margin-bottom: auto; padding-bottom: 10px;
+  }
+  .hero-banner-card {
+    background: linear-gradient(180deg, #3c178a 0%, #220b54 100%);
+    border: 2.5px solid #ffd43b; border-radius: 16px; padding: 11px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 16px; font-weight: 900; color: #ffe35c;
+    box-shadow: 0 5px 0 #7a4600, 0 0 14px rgba(255, 212, 59, 0.25);
+    animation: bannerGlow 2.8s ease-in-out infinite;
+  }
+  @keyframes bannerGlow {
+    0%, 100% { border-color: #ffd43b; box-shadow: 0 5px 0 #7a4600, 0 0 10px rgba(255, 212, 59, 0.22); }
+    50% { border-color: #fff3a1; box-shadow: 0 5px 0 #7a4600, 0 0 22px rgba(255, 212, 59, 0.55); }
+  }
+
+  .upgrade-card {
+    --accent: #4dffb8;
+    --accent-shadow: #08522b;
+    --accent-glow: rgba(77, 255, 184, 0.35);
+    background: linear-gradient(135deg, rgba(58, 22, 133, 0.96) 0%, rgba(26, 9, 66, 0.98) 100%);
+    border: 2.5px solid var(--accent);
+    border-radius: 18px;
+    padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    box-shadow: 0 5px 0 #140536, 0 0 14px var(--accent-glow);
+    animation: cardFloat 3.2s ease-in-out infinite;
+    position: relative; overflow: hidden;
+  }
+  .upgrade-card:nth-child(2) { --accent: #ff6b6b; --accent-shadow: #6e1123; --accent-glow: rgba(255, 107, 107, 0.35); animation-delay: 0.2s; }
+  .upgrade-card:nth-child(3) { --accent: #34e08a; --accent-shadow: #08522b; --accent-glow: rgba(52, 224, 138, 0.35); animation-delay: 0.5s; }
+  .upgrade-card:nth-child(4) { --accent: #4cc9f0; --accent-shadow: #0b497a; --accent-glow: rgba(76, 201, 240, 0.35); animation-delay: 0.8s; }
+  .upgrade-card:nth-child(5) { --accent: #ffd43b; --accent-shadow: #7a4600; --accent-glow: rgba(255, 212, 59, 0.35); animation-delay: 1.1s; }
+
+  @keyframes cardFloat {
+    0%, 100% { transform: translateY(0px); box-shadow: 0 5px 0 #140536, 0 0 10px var(--accent-glow); }
+    50% { transform: translateY(-2px); box-shadow: 0 7px 0 #140536, 0 0 22px var(--accent-glow); }
+  }
+
+  .upgrade-meta { display: flex; flex-direction: column; gap: 3px; }
+  .upgrade-name { font-size: 14px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 #17063d; }
+  .upgrade-sub { font-size: 12px; font-weight: 800; color: var(--accent); }
+
+  .btn-up {
+    position: relative; overflow: hidden; flex-shrink: 0;
+    background: linear-gradient(180deg, #34e08a 0%, #139954 100%);
+    color: #062b16; border: 2px solid #a8ffd3; border-radius: 13px;
+    padding: 9px 13px; font-size: 13px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 4px 0 #08522b; transition: transform 0.1s;
+  }
+  .btn-up:not(:disabled)::after {
+    content: ''; position: absolute; top: 0; left: -120%; width: 70%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: skewX(-22deg); animation: btnShine 2.6s ease-in-out infinite;
+  }
+  @keyframes btnShine {
+    0%, 65% { left: -120%; }
+    100% { left: 160%; }
+  }
+  .btn-up:not(:disabled):active { transform: translateY(3px) scale(0.97); }
+  .btn-up:disabled {
+    background: #362857; border-color: #5b4985; color: #9a8cb8;
+    box-shadow: none; cursor: default;
+  }
+
+  .victory-card {
     width: 100%; max-width: 480px;
     background: linear-gradient(180deg, #321473 0%, #1d0a47 100%);
     border: 2.5px solid #e0a62b; border-radius: 18px; padding: 14px; margin-bottom: auto;
@@ -170,21 +241,6 @@
     display: flex; justify-content: space-between; align-items: center;
     text-shadow: 0 2px 0 #3d1e00;
   }
-  .stat-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 10px 0; border-bottom: 1.5px solid rgba(200, 162, 255, 0.2);
-  }
-  .stat-row:last-child { border-bottom: none; }
-  .stat-info { font-size: 14px; font-weight: 800; }
-  .stat-val { color: #4dffb8; font-weight: 900; margin-left: 6px; }
-  .btn-up {
-    background: linear-gradient(180deg, #34e08a 0%, #139954 100%);
-    color: #062b16; border: 2px solid #a8ffd3; border-radius: 11px;
-    padding: 7px 12px; font-size: 13px; font-weight: 900; cursor: pointer;
-    box-shadow: 0 3px 0 #08522b;
-  }
-  .btn-up:disabled { background: #362857; border-color: #5b4985; color: #9a8cb8; box-shadow: none; }
-
   .victory-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
   .summary-box {
     background: #1b0942; border: 2px solid #8a56f0; border-radius: 13px;
@@ -336,7 +392,7 @@
   </div>
   <div class="screen-title">ПРОКАЧКА</div>
   <div class="heroes-tabs" id="upgradeTabs"></div>
-  <div class="upgrade-panel" id="upgradePanel"></div>
+  <div class="upgrade-list" id="upgradePanel"></div>
 </div>
 
 <!-- 4. ОКНО ПОБЕДЫ И ТОП-10 -->
@@ -637,6 +693,8 @@ function playSfx(type) {
 }
 
 // === 1. КОНФИГУРАЦИЯ НОВОГОДНИХ ГЕРОЕВ ===
+const MAX_STAT_LEVEL = 1000;
+
 const HERO_DEFS = [
   { id: 'santa',      name: 'Дед Мороз',  role: 'Мощные снежки', icon: '🎅', baseHp: 1250, baseAtk: 100, baseSpd: 188, baseDef: 12, range: 320, snowColor: '#ffffff' },
   { id: 'snowmaiden', name: 'Снегурочка', role: 'Быстрый залп',  icon: '❄️', baseHp: 980,  baseAtk: 92,  baseSpd: 224, baseDef: 8,  range: 350, snowColor: '#bfefff' },
@@ -662,16 +720,25 @@ let upgradeTarget = save.selected;
 
 function saveGame() { localStorage.setItem('snow_arena_save_v1', JSON.stringify(save)); }
 
+function clampHeroLevels(up) {
+  ['atk', 'hp', 'spd', 'def'].forEach(k => {
+    up[k] = Math.max(1, Math.min(MAX_STAT_LEVEL, up[k] || 1));
+  });
+}
+
 function getHeroStats(id) {
   const def = HERO_DEFS.find(h => h.id === id) || HERO_DEFS[0];
   const up = save.heroes[id] || { atk: 1, hp: 1, spd: 1, def: 1 };
+  clampHeroLevels(up);
+  const rawSpd = def.baseSpd + (up.spd - 1) * 10;
   return {
     ...def,
     maxHp: def.baseHp + (up.hp - 1) * 140,
     atk: def.baseAtk + (up.atk - 1) * 16,
-    spd: def.baseSpd + (up.spd - 1) * 10,
+    spd: Math.min(540, rawSpd),
+    rawSpd,
     def: def.baseDef + (up.def - 1) * 3,
-    lvl: up.atk + up.hp + up.spd + up.def - 3
+    lvl: Math.round((up.atk + up.hp + up.spd + up.def) / 4)
   };
 }
 
@@ -923,7 +990,7 @@ function animateMenuBg() {
   requestAnimationFrame(animateMenuBg);
 }
 
-// === 5. НАВИГАЦИЯ И ЭКРАН ПОБЕДЫ ===
+// === 5. НАВИГАЦИЯ, ПРОКАЧКА (ДО 1000 УР.) И ЭКРАН ПОБЕДЫ ===
 function updateGold() { document.querySelectorAll('.goldDisplay').forEach(el => el.textContent = save.gold); }
 
 function showScreen(id) {
@@ -980,28 +1047,40 @@ function renderUpgrade() {
   const up = save.heroes[upgradeTarget];
   const cost = lvl => 50 + (lvl - 1) * 45;
   const stats = [
-    { key: 'atk', label: 'Урон снежков', val: sel.atk, lvl: up.atk },
-    { key: 'hp',  label: 'Здоровье (HP)', val: sel.maxHp, lvl: up.hp },
-    { key: 'spd', label: 'Скорость (SPD)', val: sel.spd, lvl: up.spd },
-    { key: 'def', label: 'Броня (DEF)', val: sel.def, lvl: up.def }
+    { key: 'atk', label: '⚔️ Урон снежков', val: sel.atk, lvl: up.atk, unit: '' },
+    { key: 'hp',  label: '❤️ Здоровье (HP)', val: sel.maxHp, lvl: up.hp, unit: '' },
+    { key: 'spd', label: '💨 Скорость (SPD)', val: sel.spd, lvl: up.spd, unit: sel.rawSpd > sel.spd ? ' (кап)' : '' },
+    { key: 'def', label: '🛡️ Броня (DEF)', val: sel.def, lvl: up.def, unit: '' }
   ];
 
   const panel = document.getElementById('upgradePanel');
-  panel.innerHTML = `<div class="upgrade-title"><span>${sel.icon} ${sel.name}</span><span>Ур. ${sel.lvl}</span></div>`;
+  panel.innerHTML = `
+    <div class="hero-banner-card">
+      <span>${sel.icon} ${sel.name}</span>
+      <span>Макс. ур. ${MAX_STAT_LEVEL}</span>
+    </div>
+  `;
+
   stats.forEach(s => {
+    const isMax = s.lvl >= MAX_STAT_LEVEL;
     const c = cost(s.lvl);
-    const rowEl = document.createElement('div');
-    rowEl.className = 'stat-row';
-    rowEl.innerHTML = `
-      <div class="stat-info">${s.label}<span class="stat-val">${s.val}</span> (ур.${s.lvl})</div>
-      <button class="btn-up" ${save.gold < c ? 'disabled' : ''}>+1 (${c}💰)</button>
+    const card = document.createElement('div');
+    card.className = 'upgrade-card';
+    card.innerHTML = `
+      <div class="upgrade-meta">
+        <div class="upgrade-name">${s.label}: ${s.val}${s.unit}</div>
+        <div class="upgrade-sub">Уровень ${s.lvl} / ${MAX_STAT_LEVEL}</div>
+      </div>
+      <button class="btn-up" ${isMax || save.gold < c ? 'disabled' : ''}>${isMax ? 'MAX' : `+1 (${c}💰)`}</button>
     `;
-    rowEl.querySelector('button').onclick = () => {
-      if (save.gold >= c) {
-        save.gold -= c; save.heroes[upgradeTarget][s.key]++; saveGame(); updateGold(); renderUpgrade();
+    card.querySelector('button').onclick = () => {
+      if (!isMax && save.gold >= c) {
+        save.gold -= c;
+        save.heroes[upgradeTarget][s.key] = Math.min(MAX_STAT_LEVEL, save.heroes[upgradeTarget][s.key] + 1);
+        saveGame(); updateGold(); renderUpgrade();
       }
     };
-    panel.appendChild(rowEl);
+    panel.appendChild(card);
   });
 }
 
