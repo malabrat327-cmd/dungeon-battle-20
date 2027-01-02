@@ -163,7 +163,6 @@
     50% { box-shadow: 0 3px 0 #8c5600, 0 0 18px rgba(255, 212, 59, 0.75); }
   }
 
-  /* === ОТДЕЛЬНЫЕ АНИМИРОВАННЫЕ РАМКИ ПРОКАЧКИ === */
   .upgrade-list {
     width: 100%; max-width: 480px; display: flex; flex-direction: column;
     gap: 10px; margin-bottom: auto; padding-bottom: 10px;
@@ -183,7 +182,6 @@
 
   .upgrade-card {
     --accent: #4dffb8;
-    --accent-shadow: #08522b;
     --accent-glow: rgba(77, 255, 184, 0.35);
     background: linear-gradient(135deg, rgba(58, 22, 133, 0.96) 0%, rgba(26, 9, 66, 0.98) 100%);
     border: 2.5px solid var(--accent);
@@ -194,10 +192,10 @@
     animation: cardFloat 3.2s ease-in-out infinite;
     position: relative; overflow: hidden;
   }
-  .upgrade-card:nth-child(2) { --accent: #ff6b6b; --accent-shadow: #6e1123; --accent-glow: rgba(255, 107, 107, 0.35); animation-delay: 0.2s; }
-  .upgrade-card:nth-child(3) { --accent: #34e08a; --accent-shadow: #08522b; --accent-glow: rgba(52, 224, 138, 0.35); animation-delay: 0.5s; }
-  .upgrade-card:nth-child(4) { --accent: #4cc9f0; --accent-shadow: #0b497a; --accent-glow: rgba(76, 201, 240, 0.35); animation-delay: 0.8s; }
-  .upgrade-card:nth-child(5) { --accent: #ffd43b; --accent-shadow: #7a4600; --accent-glow: rgba(255, 212, 59, 0.35); animation-delay: 1.1s; }
+  .upgrade-card:nth-child(2) { --accent: #ff6b6b; --accent-glow: rgba(255, 107, 107, 0.35); animation-delay: 0.2s; }
+  .upgrade-card:nth-child(3) { --accent: #34e08a; --accent-glow: rgba(52, 224, 138, 0.35); animation-delay: 0.5s; }
+  .upgrade-card:nth-child(4) { --accent: #4cc9f0; --accent-glow: rgba(76, 201, 240, 0.35); animation-delay: 0.8s; }
+  .upgrade-card:nth-child(5) { --accent: #ffd43b; --accent-glow: rgba(255, 212, 59, 0.35); animation-delay: 1.1s; }
 
   @keyframes cardFloat {
     0%, 100% { transform: translateY(0px); box-shadow: 0 5px 0 #140536, 0 0 10px var(--accent-glow); }
@@ -341,6 +339,9 @@
 
 <audio id="menuMusic" src="./audio/glavnay.mp3" loop preload="auto"></audio>
 <audio id="battleMusic" src="./audio/boy.mp3" loop preload="auto"></audio>
+<audio id="boostSfx" src="./audio/boost.mp3" preload="auto"></audio>
+<audio id="cnopkaSfx" src="./audio/cnopka.mp3" preload="auto"></audio>
+<audio id="pobedaSfx" src="./audio/pobeda.mp3" preload="auto"></audio>
 
 <canvas id="game"></canvas>
 <canvas id="menuBg"></canvas>
@@ -437,9 +438,12 @@
 </div>
 
 <script>
-// === 0. MP3 (./audio/glavnay.mp3 + ./audio/boy.mp3) + FALLBACK SYNTH + SFX ===
+// === 0. MP3 (./audio/*) + FALLBACK SYNTH + SFX ===
 const menuMusic = document.getElementById('menuMusic');
 const battleMusic = document.getElementById('battleMusic');
+const boostSfx = document.getElementById('boostSfx');
+const cnopkaSfx = document.getElementById('cnopkaSfx');
+const pobedaSfx = document.getElementById('pobedaSfx');
 const btnMusic = document.getElementById('btnMusic');
 let menuMp3Ok = false;
 let battleMp3Ok = false;
@@ -447,6 +451,7 @@ let musicEnabled = true;
 let audioCtx = null;
 let noiseBuffer = null;
 let playing = false;
+let victoryOpen = false;
 let lastVibTime = 0;
 let bgmTimer = null;
 let bgmStep = 0;
@@ -466,6 +471,35 @@ function attachTrackEvents(el, setOk, label) {
 }
 attachTrackEvents(menuMusic, v => { menuMp3Ok = v; }, 'glavnay.mp3');
 attachTrackEvents(battleMusic, v => { battleMp3Ok = v; }, 'boy.mp3');
+
+function playMp3Once(audioEl, vol = 0.85, fallbackType = null) {
+  if (!musicEnabled || !audioEl) return;
+  try {
+    audioEl.pause();
+    audioEl.currentTime = 0;
+    audioEl.volume = vol;
+    const p = audioEl.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        if (fallbackType) playSfx(fallbackType);
+      });
+    }
+  } catch (_) {
+    if (fallbackType) playSfx(fallbackType);
+  }
+}
+
+function playButtonSound() {
+  playMp3Once(cnopkaSfx, 0.85);
+}
+
+function playBoostSound() {
+  playMp3Once(boostSfx, 0.9, 'pickup');
+}
+
+function playVictorySound() {
+  playMp3Once(pobedaSfx, 0.92, 'pickup');
+}
 
 function vibrateHit(pattern) {
   if (!navigator.vibrate) return;
@@ -581,10 +615,10 @@ function stopBgmLoop() {
 
 function startSynthFallback() {
   stopBgmLoop();
-  if (!musicEnabled || !audioCtx) return;
+  if (!musicEnabled || !audioCtx || victoryOpen) return;
   const tempoMs = playing ? 185 : 390;
   bgmTimer = setInterval(() => {
-    if (!musicEnabled || !audioCtx || audioCtx.state !== 'running') return;
+    if (!musicEnabled || !audioCtx || audioCtx.state !== 'running' || victoryOpen) return;
     if (playing) {
       playBattleSynthStep(bgmStep);
     } else {
@@ -611,6 +645,11 @@ async function startMp3Track(active, idle, vol) {
 function startBgmLoop() {
   stopBgmLoop();
   if (!musicEnabled) return;
+  if (victoryOpen) {
+    menuMusic.pause();
+    battleMusic.pause();
+    return;
+  }
 
   const activeTrack = playing ? battleMusic : menuMusic;
   const idleTrack = playing ? menuMusic : battleMusic;
@@ -626,6 +665,7 @@ function syncMusic() {
     stopBgmLoop();
     menuMusic.pause();
     battleMusic.pause();
+    pobedaSfx.pause();
     btnMusic.textContent = '🔇 Музыка';
     return;
   }
@@ -647,7 +687,7 @@ document.addEventListener('pointerdown', () => {
   ensureAudio();
   if (audioCtx) {
     audioCtx.resume().then(() => {
-      if (musicEnabled && !(playing ? battleMp3Ok : menuMp3Ok) && !bgmTimer) {
+      if (musicEnabled && !victoryOpen && !(playing ? battleMp3Ok : menuMp3Ok) && !bgmTimer) {
         startBgmLoop();
       }
     }).catch(() => {});
@@ -994,6 +1034,11 @@ function animateMenuBg() {
 function updateGold() { document.querySelectorAll('.goldDisplay').forEach(el => el.textContent = save.gold); }
 
 function showScreen(id) {
+  victoryOpen = id === 'victoryScreen';
+  if (!victoryOpen) {
+    pobedaSfx.pause();
+    pobedaSfx.currentTime = 0;
+  }
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   menuBg.style.display = id === 'homeScreen' ? 'block' : 'none';
@@ -1027,7 +1072,7 @@ function renderSelect() {
     `;
     const cctx = setupHiDPICanvas(card.querySelector('canvas'), 108, 108);
     drawCharacter(cctx, { ...h, heroId: h.id, aimAngle: 0, moving: false, slow: 0, atkAnim: 0, hitFlash: 0 }, 52, 62, 1.72, false);
-    card.onclick = () => { save.selected = h.id; upgradeTarget = h.id; saveGame(); renderSelect(); };
+    card.onclick = () => { playButtonSound(); save.selected = h.id; upgradeTarget = h.id; saveGame(); renderSelect(); };
     grid.appendChild(card);
   });
 }
@@ -1039,7 +1084,7 @@ function renderUpgrade() {
     const tab = document.createElement('div');
     tab.className = 'hero-tab' + (upgradeTarget === h.id ? ' active' : '');
     tab.textContent = `${h.icon} ${h.name}`;
-    tab.onclick = () => { upgradeTarget = h.id; renderUpgrade(); };
+    tab.onclick = () => { playButtonSound(); upgradeTarget = h.id; renderUpgrade(); };
     tabs.appendChild(tab);
   });
 
@@ -1078,6 +1123,7 @@ function renderUpgrade() {
         save.gold -= c;
         save.heroes[upgradeTarget][s.key] = Math.min(MAX_STAT_LEVEL, save.heroes[upgradeTarget][s.key] + 1);
         saveGame(); updateGold(); renderUpgrade();
+        playBoostSound();
       }
     };
     panel.appendChild(card);
@@ -1086,9 +1132,13 @@ function renderUpgrade() {
 
 function openVictoryScreen(champion, playerWon) {
   playing = false;
+  victoryOpen = true;
   document.getElementById('hud').style.display = 'none';
   bgmStep = 0;
-  syncMusic();
+  stopBgmLoop();
+  menuMusic.pause();
+  battleMusic.pause();
+  btnMusic.textContent = musicEnabled ? '🏆 Победа' : '🔇 Музыка';
 
   const place = playerWon ? 1 : Math.max(2, entities.filter(e => e.alive).length + 1);
   const bonus = playerWon ? 250 : 40;
@@ -1123,13 +1173,14 @@ function openVictoryScreen(champion, playerWon) {
   });
 
   showScreen('victoryScreen');
+  playVictorySound();
 }
 
-document.getElementById('openSelect').onclick = () => showScreen('selectScreen');
-document.getElementById('openUpgrade').onclick = () => { upgradeTarget = save.selected; showScreen('upgradeScreen'); };
-document.getElementById('btnConfirmSelect').onclick = () => showScreen('homeScreen');
-document.getElementById('btnVictoryHome').onclick = () => showScreen('homeScreen');
-document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => showScreen('homeScreen'));
+document.getElementById('openSelect').onclick = () => { playButtonSound(); showScreen('selectScreen'); };
+document.getElementById('openUpgrade').onclick = () => { playButtonSound(); upgradeTarget = save.selected; showScreen('upgradeScreen'); };
+document.getElementById('btnConfirmSelect').onclick = () => { playButtonSound(); showScreen('homeScreen'); };
+document.getElementById('btnVictoryHome').onclick = () => { playButtonSound(); showScreen('homeScreen'); };
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { playButtonSound(); showScreen('homeScreen'); });
 
 // === 6. ИГРОВОЙ ДВИЖОК ===
 const WORLD = 2600;
@@ -1193,6 +1244,10 @@ function spawnPickup(type) {
 
 function startGame() {
   ensureAudio();
+  playButtonSound();
+  pobedaSfx.pause();
+  pobedaSfx.currentTime = 0;
+  victoryOpen = false;
   playing = true; matchFinished = false; animClock = 0; screenShake = 0; bgmStep = 0;
   syncMusic();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1289,6 +1344,7 @@ function dealDamage(attacker, target, raw) {
 
 function exitToMenu() {
   playing = false;
+  playButtonSound();
   document.getElementById('hud').style.display = 'none';
   bgmStep = 0;
   showScreen('homeScreen');
