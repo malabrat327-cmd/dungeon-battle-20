@@ -131,16 +131,16 @@
     transition: transform 0.1s;
   }
 
-  #selectScreen, #upgradeScreen {
+  #selectScreen, #upgradeScreen, #matchmakingScreen {
     --origin-x: 50%;
     --origin-y: 84%;
-    background: rgba(16, 6, 42, 0.78);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    background: rgba(16, 6, 42, 0.82);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     gap: 10px;
-    z-index: 30;
+    z-index: 32;
   }
-  #selectScreen.active, #upgradeScreen.active { animation: fadeOverlay 0.24s ease-out forwards; }
+  #selectScreen.active, #upgradeScreen.active, #matchmakingScreen.active { animation: fadeOverlay 0.22s ease-out forwards; }
 
   .sheet-frame {
     width: 100%; max-width: 480px;
@@ -159,13 +159,49 @@
     position: relative;
   }
   #selectScreen.active .sheet-frame,
-  #upgradeScreen.active .sheet-frame {
-    animation: sheetPopIn 0.42s cubic-bezier(0.2, 1.28, 0.32, 1) forwards;
+  #upgradeScreen.active .sheet-frame,
+  #matchmakingScreen.active .sheet-frame {
+    animation: sheetPopIn 0.36s cubic-bezier(0.2, 1.28, 0.32, 1) forwards;
   }
   @keyframes sheetPopIn {
-    0% { opacity: 0; transform: translate(0, 24px) scale(0.22); border-color: #fff3a1; }
-    68% { opacity: 1; transform: translate(0, -4px) scale(1.03); }
+    0% { opacity: 0; transform: translate(0, 24px) scale(0.84); border-color: #fff3a1; }
+    68% { opacity: 1; transform: translate(0, -4px) scale(1.02); }
     100% { opacity: 1; transform: translate(0, 0) scale(1); border-color: #ffd43b; }
+  }
+
+  .mm-box {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    padding: 14px 10px 8px; text-align: center;
+  }
+  .mm-spinner {
+    width: 66px; height: 66px; border-radius: 50%;
+    border: 6px solid rgba(198, 158, 255, 0.25);
+    border-top-color: #ffe35c; border-right-color: #4cc9f0;
+    animation: mmSpin 0.9s linear infinite;
+    box-shadow: 0 0 22px rgba(76, 201, 240, 0.4);
+  }
+  @keyframes mmSpin { to { transform: rotate(360deg); } }
+  .mm-count {
+    font-size: 28px; font-weight: 900; color: #ffe35c;
+    text-shadow: 0 3px 0 #5c2400;
+  }
+  .mm-status {
+    font-size: 13px; font-weight: 800; color: #d8c7ff; min-height: 20px;
+  }
+  .mm-bar-wrap {
+    width: 100%; height: 18px; background: #140533;
+    border: 2.5px solid #ffd43b; border-radius: 999px; overflow: hidden;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+  }
+  .mm-bar-fill {
+    width: 0%; height: 100%;
+    background: linear-gradient(90deg, #4cc9f0 0%, #34e08a 55%, #ffe35c 100%);
+    transition: width 0.14s ease-out;
+  }
+  .btn-cancel {
+    width: 100%; padding: 13px; border-radius: 15px; font-size: 15px; font-weight: 900;
+    color: #fff; background: linear-gradient(180deg, #ff4d6d 0%, #b5173b 100%);
+    border: 2.5px solid #ffb3c1; cursor: pointer; box-shadow: 0 5px 0 #59061b;
   }
 
   #victoryScreen {
@@ -449,6 +485,20 @@
       <button class="btn-menu" id="openUpgrade">⚡ Прокачка</button>
     </div>
     <button class="btn-play" id="btnPlay">В БОЙ (50 / 50)</button>
+  </div>
+</div>
+
+<!-- ОКНО ЗАГРУЗКИ И ПОДБОРА ПРОТИВНИКОВ -->
+<div id="matchmakingScreen" class="screen">
+  <div class="sheet-frame">
+    <div class="screen-title">ПОИСК БОЯ</div>
+    <div class="mm-box">
+      <div class="mm-spinner"></div>
+      <div class="mm-count" id="mmCount">1 / 50</div>
+      <div class="mm-status" id="mmStatus">Подбираем противников...</div>
+      <div class="mm-bar-wrap"><div class="mm-bar-fill" id="mmBar"></div></div>
+    </div>
+    <button class="btn-cancel" id="btnCancelMatch">Отмена</button>
   </div>
 </div>
 
@@ -855,7 +905,7 @@ function animateMenuBg() {
   requestAnimationFrame(animateMenuBg);
 }
 
-// === 4. НАВИГАЦИЯ, ПРОКАЧКА И ПОБЕДА ===
+// === 4. НАВИГАЦИЯ, ПРОКАЧКА, МАТЧМЕЙКИНГ И ПОБЕДА ===
 function updateGold() { document.querySelectorAll('.goldDisplay').forEach(el => el.textContent = save.gold); }
 function setOriginFromElement(screenEl, el) {
   if (!screenEl) return;
@@ -939,6 +989,43 @@ function renderUpgrade(boughtKey = null, boughtCost = 0) {
   });
 }
 
+let mmTimer = null, mmCountVal = 1;
+function startMatchmaking(originEl) {
+  if (mmTimer) { clearInterval(mmTimer); mmTimer = null; }
+  ensureAudio(); playButtonSound();
+  const mmScreen = document.getElementById('matchmakingScreen');
+  setOriginFromElement(mmScreen, originEl);
+  mmCountVal = 1;
+  document.getElementById('mmCount').textContent = `1 / ${TOTAL_FIGHTERS}`;
+  document.getElementById('mmStatus').textContent = 'Подключаемся к арене...';
+  document.getElementById('mmBar').style.width = '2%';
+  showScreen('matchmakingScreen');
+
+  mmTimer = setInterval(() => {
+    const step = 2 + Math.floor(Math.random() * 5);
+    mmCountVal = Math.min(TOTAL_FIGHTERS, mmCountVal + step);
+    const pct = Math.round((mmCountVal / TOTAL_FIGHTERS) * 100);
+    document.getElementById('mmCount').textContent = `${mmCountVal} / ${TOTAL_FIGHTERS}`;
+    document.getElementById('mmBar').style.width = pct + '%';
+    if (mmCountVal < 20) document.getElementById('mmStatus').textContent = 'Поиск соперников (≤ +20% к силе)...';
+    else if (mmCountVal < 42) document.getElementById('mmStatus').textContent = 'Балансируем уровни бойцов...';
+    else if (mmCountVal < TOTAL_FIGHTERS) document.getElementById('mmStatus').textContent = 'Загрузка снежной арены...';
+    else {
+      clearInterval(mmTimer); mmTimer = null;
+      document.getElementById('mmStatus').textContent = 'Бой найден! Старт...';
+      setTimeout(() => {
+        if (document.getElementById('matchmakingScreen').classList.contains('active')) startGame();
+      }, 240);
+    }
+  }, 65);
+}
+
+function cancelMatchmaking() {
+  if (mmTimer) { clearInterval(mmTimer); mmTimer = null; }
+  playButtonSound();
+  showScreen('homeScreen');
+}
+
 function getRankBadgeHtml(place) {
   if (place === 1) return `<span class="rank-badge rank-1">👑 #1</span>`;
   if (place === 2) return `<span class="rank-badge rank-2">🥈 #2</span>`;
@@ -985,6 +1072,7 @@ document.getElementById('openSelect').onclick = e => { playButtonSound(); setOri
 document.getElementById('openUpgrade').onclick = e => { playButtonSound(); setOriginFromElement(document.getElementById('upgradeScreen'), e.currentTarget); upgradeTarget = save.selected; showScreen('upgradeScreen'); };
 document.getElementById('btnConfirmSelect').onclick = () => { playButtonSound(); showScreen('homeScreen'); };
 document.getElementById('btnVictoryHome').onclick = () => { playButtonSound(); showScreen('homeScreen'); };
+document.getElementById('btnCancelMatch').onclick = cancelMatchmaking;
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { playButtonSound(); showScreen('homeScreen'); });
 
 // === 5. ИГРОВОЙ ДВИЖОК + ЗАМЕДЛЕННЫЙ ПОСЛЕДНИЙ ВЫСТРЕЛ + БАЛАНС БОТОВ (<= +20%) ===
@@ -1019,7 +1107,8 @@ function resolveObstacles(e) {
 function spawnPickup(type) { pickups.push({ type: type || (Math.random() < 0.55 ? 'hp' : 'freeze'), x: 120 + Math.random() * (WORLD - 240), y: 120 + Math.random() * (WORLD - 240), r: 14, pulse: Math.random() * Math.PI * 2 }); }
 
 function startGame() {
-  ensureAudio(); playButtonSound(); pobedaSfx.pause(); pobedaSfx.currentTime = 0;
+  if (mmTimer) { clearInterval(mmTimer); mmTimer = null; }
+  ensureAudio(); pobedaSfx.pause(); pobedaSfx.currentTime = 0;
   victoryOpen = false; playing = true; matchFinished = false; slowMoTriggered = false; slowMoTimer = 0; victoryDelayTimer = 0; pendingPlayerWon = false;
   animClock = 0; screenShake = 0; bgmStep = 0; syncMusic();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1035,7 +1124,6 @@ function startGame() {
   const maxBotLvl = Math.max(1, Math.round(pStats.lvl * 1.2));
   for (let i = 0; i < TOTAL_FIGHTERS - 1; i++) {
     const def = HERO_DEFS[i % HERO_DEFS.length];
-    // Разный уровень прокачки ботов, но максимум на 20% сильнее игрока
     const tierMult = Math.min(1.2, 0.55 + Math.random() * 0.65);
     const botLvl = Math.max(1, Math.min(maxBotLvl, Math.round(pStats.lvl * tierMult)));
     const botMaxHp = Math.round(pStats.maxHp * tierMult * 0.85);
@@ -1234,7 +1322,7 @@ function draw() {
 }
 
 // === 6. УПРАВЛЕНИЕ ===
-document.getElementById('btnPlay').onclick = startGame;
+document.getElementById('btnPlay').onclick = e => startMatchmaking(e.currentTarget);
 document.getElementById('btnExit').onclick = exitToMenu;
 
 document.getElementById('btnSkill1').addEventListener('touchstart', e => {
