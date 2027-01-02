@@ -109,10 +109,132 @@
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65); flex-shrink: 0;
   }
 
-  #selectScreen, #upgradeScreen, #victoryScreen {
+  #selectScreen, #upgradeScreen {
     background: radial-gradient(circle at 50% 10%, #5823b8 0%, #240c54 58%, #12062b 100%);
     gap: 12px;
   }
+
+  /* === ОКНО ПОБЕДЫ ПОВЕРХ КАРТЫ В ЕДИНОЙ ТАБЛИЧКЕ === */
+  #victoryScreen {
+    justify-content: center;
+    background: rgba(14, 5, 36, 0.72);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 35;
+    padding: 14px;
+  }
+  #victoryScreen.active { animation: fadeOverlay 0.28s ease-out forwards; }
+  @keyframes fadeOverlay {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .victory-sheet {
+    width: 100%; max-width: 480px;
+    background: linear-gradient(180deg, #3a1785 0%, #210b52 52%, #150638 100%);
+    border: 3px solid #ffd43b;
+    border-radius: 24px;
+    padding: 16px 14px 18px;
+    box-shadow:
+      0 10px 0 #7a4600,
+      0 22px 48px rgba(0, 0, 0, 0.65),
+      0 0 28px rgba(255, 212, 59, 0.35);
+    display: flex; flex-direction: column; gap: 12px;
+    max-height: 92dvh; overflow-y: auto;
+  }
+  #victoryScreen.active .victory-sheet {
+    animation: popInOverlay 0.42s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+  }
+  @keyframes popInOverlay {
+    0% { opacity: 0; transform: translateY(36px) scale(0.88); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .victory-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .victory-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .summary-box {
+    background: #1b0942; border: 2px solid #8a56f0; border-radius: 13px;
+    padding: 8px 6px; text-align: center; box-shadow: 0 3px 0 #0e0326;
+  }
+  .summary-lbl { font-size: 11px; color: #cbb6ff; font-weight: 800; }
+  .summary-val { font-size: 16px; font-weight: 900; color: #ffe35c; margin-top: 2px; }
+
+  .winners-table {
+    background: rgba(18, 6, 48, 0.88);
+    border: 2px solid #7542de;
+    border-radius: 16px;
+    padding: 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .winners-table-title {
+    font-size: 15px; font-weight: 900; color: #ffe35c;
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 2px 4px;
+    text-shadow: 0 2px 0 #3d1e00;
+  }
+  .winner-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #1f0c4d; border: 1.5px solid #5931ad; border-radius: 12px;
+    padding: 8px 10px; font-size: 13px; font-weight: 800;
+    opacity: 0; transform: translateY(10px);
+  }
+  #victoryScreen.active .winner-row {
+    animation: rowSlideIn 0.32s ease-out forwards;
+  }
+  @keyframes rowSlideIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .winner-row.is-player {
+    border-color: #ffd43b; background: linear-gradient(90deg, #5926b8, #38137d);
+    color: #ffe875; font-weight: 900;
+  }
+  .winner-row.top-1 {
+    border-color: #ffe35c;
+    background: linear-gradient(90deg, rgba(255, 196, 38, 0.28), rgba(66, 23, 138, 0.92));
+    box-shadow: 0 0 14px rgba(255, 212, 59, 0.32);
+  }
+  .winner-row.top-2 {
+    border-color: #d8e8ff;
+    background: linear-gradient(90deg, rgba(188, 214, 255, 0.22), rgba(53, 21, 118, 0.92));
+  }
+  .winner-row.top-3 {
+    border-color: #f09d5e;
+    background: linear-gradient(90deg, rgba(240, 157, 94, 0.22), rgba(49, 19, 108, 0.92));
+  }
+  .winner-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .winner-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 24px; padding: 0 6px; border-radius: 9px;
+    font-size: 12px; font-weight: 900; flex-shrink: 0;
+  }
+  .rank-badge.rank-1 {
+    background: linear-gradient(180deg, #fff3a1 0%, #ffb703 60%, #e07a00 100%);
+    color: #361300; border: 1.5px solid #fff8cc;
+    box-shadow: 0 2px 0 #7a3b00, 0 0 10px rgba(255, 212, 59, 0.7);
+  }
+  .rank-badge.rank-2 {
+    background: linear-gradient(180deg, #ffffff 0%, #c8d9f0 65%, #8ea8cc 100%);
+    color: #132238; border: 1.5px solid #eef6ff;
+    box-shadow: 0 2px 0 #3f5573;
+  }
+  .rank-badge.rank-3 {
+    background: linear-gradient(180deg, #ffd1a8 0%, #d98245 65%, #994d1c 100%);
+    color: #2b1103; border: 1.5px solid #ffe4cc;
+    box-shadow: 0 2px 0 #59290c;
+  }
+  .rank-badge.rank-other {
+    background: #2b1363; color: #cbb6ff; border: 1px solid #6b3fd1;
+  }
+  .kills-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(255, 77, 109, 0.18); border: 1.5px solid rgba(255, 118, 144, 0.55);
+    color: #ffd6de; border-radius: 9px; padding: 2px 8px; font-size: 12px; font-weight: 900;
+    flex-shrink: 0;
+  }
+
   .screen-title {
     font-size: 22px; font-weight: 900; color: #ffe35c; margin: 2px 0;
     text-align: center; flex-shrink: 0; text-transform: uppercase; letter-spacing: 0.8px;
@@ -226,35 +348,6 @@
   .btn-up:disabled {
     background: #362857; border-color: #5b4985; color: #9a8cb8;
     box-shadow: none; cursor: default;
-  }
-
-  .victory-card {
-    width: 100%; max-width: 480px;
-    background: linear-gradient(180deg, #321473 0%, #1d0a47 100%);
-    border: 2.5px solid #e0a62b; border-radius: 18px; padding: 14px; margin-bottom: auto;
-    box-shadow: 0 6px 0 #6e3d00;
-  }
-  .upgrade-title {
-    font-size: 17px; font-weight: 900; color: #ffe35c; margin-bottom: 10px;
-    display: flex; justify-content: space-between; align-items: center;
-    text-shadow: 0 2px 0 #3d1e00;
-  }
-  .victory-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .summary-box {
-    background: #1b0942; border: 2px solid #8a56f0; border-radius: 13px;
-    padding: 8px 6px; text-align: center; box-shadow: 0 3px 0 #0e0326;
-  }
-  .summary-lbl { font-size: 11px; color: #cbb6ff; font-weight: 800; }
-  .summary-val { font-size: 16px; font-weight: 900; color: #ffe35c; margin-top: 2px; }
-  .winners-list { display: flex; flex-direction: column; gap: 6px; }
-  .winner-row {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #1a0940; border: 1.5px solid #5931ad; border-radius: 12px;
-    padding: 8px 10px; font-size: 13px; font-weight: 800;
-  }
-  .winner-row.is-player {
-    border-color: #ffd43b; background: linear-gradient(90deg, #5926b8, #38137d);
-    color: #ffe875; font-weight: 900;
   }
 
   #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none; }
@@ -396,22 +489,24 @@
   <div class="upgrade-list" id="upgradePanel"></div>
 </div>
 
-<!-- 4. ОКНО ПОБЕДЫ И ТОП-10 -->
+<!-- 4. ОКНО ПОБЕДЫ И ТОП-10 (ЕДИНАЯ ТАБЛИЧКА ПОВЕРХ КАРТЫ) -->
 <div id="victoryScreen" class="screen">
-  <div class="top-bar">
-    <div class="screen-title" id="victoryTitle" style="margin:0;">ПОБЕДА!</div>
-    <div class="gold-badge">💰 <span class="goldDisplay">0</span></div>
-  </div>
-  <div class="victory-card">
+  <div class="victory-sheet">
+    <div class="victory-head">
+      <div class="screen-title" id="victoryTitle" style="margin:0;">ПОБЕДА!</div>
+      <div class="gold-badge">💰 <span class="goldDisplay">0</span></div>
+    </div>
     <div class="victory-summary">
       <div class="summary-box"><div class="summary-lbl">Место</div><div class="summary-val" id="vicPlace">#1</div></div>
       <div class="summary-box"><div class="summary-lbl">Убийств</div><div class="summary-val" id="vicKills">0</div></div>
       <div class="summary-box"><div class="summary-lbl">Награда</div><div class="summary-val" id="vicGold">+0</div></div>
     </div>
-    <div class="upgrade-title" style="margin-bottom:8px;"><span>🏆 10 победителей арены</span></div>
-    <div class="winners-list" id="winnersList"></div>
+    <div class="winners-table">
+      <div class="winners-table-title">🏆 10 победителей арены</div>
+      <div class="winners-list" id="winnersList"></div>
+    </div>
+    <button class="btn-play" id="btnVictoryHome" style="margin-top:2px;">В МЕНЮ</button>
   </div>
-  <button class="btn-play" id="btnVictoryHome" style="margin-top:10px;">В МЕНЮ</button>
 </div>
 
 <!-- 5. ИГРОВОЙ HUD -->
@@ -489,17 +584,9 @@ function playMp3Once(audioEl, vol = 0.85, fallbackType = null) {
   }
 }
 
-function playButtonSound() {
-  playMp3Once(cnopkaSfx, 0.85);
-}
-
-function playBoostSound() {
-  playMp3Once(boostSfx, 0.9, 'pickup');
-}
-
-function playVictorySound() {
-  playMp3Once(pobedaSfx, 0.92, 'pickup');
-}
+function playButtonSound() { playMp3Once(cnopkaSfx, 0.85); }
+function playBoostSound() { playMp3Once(boostSfx, 0.9, 'pickup'); }
+function playVictorySound() { playMp3Once(pobedaSfx, 0.92, 'pickup'); }
 
 function vibrateHit(pattern) {
   if (!navigator.vibrate) return;
@@ -669,7 +756,7 @@ function syncMusic() {
     btnMusic.textContent = '🔇 Музыка';
     return;
   }
-  btnMusic.textContent = playing ? '⚔️ Бой' : '🔊 Музыка';
+  btnMusic.textContent = victoryOpen ? '🏆 Победа' : (playing ? '⚔️ Бой' : '🔊 Музыка');
   startBgmLoop();
 }
 
@@ -1015,7 +1102,7 @@ for (let i = 0; i < 75; i++) {
 }
 
 function animateMenuBg() {
-  if (!playing) {
+  if (!playing && !victoryOpen) {
     mbCtx.clearRect(0, 0, menuBg.width, menuBg.height);
     menuSnow.forEach(p => {
       p.y += p.vy * 0.016; p.x += p.vx * 0.016;
@@ -1130,6 +1217,13 @@ function renderUpgrade() {
   });
 }
 
+function getRankBadgeHtml(place) {
+  if (place === 1) return `<span class="rank-badge rank-1">👑 #1</span>`;
+  if (place === 2) return `<span class="rank-badge rank-2">🥈 #2</span>`;
+  if (place === 3) return `<span class="rank-badge rank-3">🥉 #3</span>`;
+  return `<span class="rank-badge rank-other">#${place}</span>`;
+}
+
 function openVictoryScreen(champion, playerWon) {
   playing = false;
   victoryOpen = true;
@@ -1165,10 +1259,18 @@ function openVictoryScreen(champion, playerWon) {
 
   const list = document.getElementById('winnersList');
   list.innerHTML = '';
-  ranked.forEach(w => {
+  ranked.forEach((w, idx) => {
     const row = document.createElement('div');
-    row.className = 'winner-row' + (w.isPlayer ? ' is-player' : '');
-    row.innerHTML = `<span>#${w.place} ${w.name} (${w.heroName})</span><span>❄️ ${w.kills}</span>`;
+    const topClass = w.place <= 3 ? ` top-${w.place}` : '';
+    row.className = 'winner-row' + topClass + (w.isPlayer ? ' is-player' : '');
+    row.style.animationDelay = `${0.08 + idx * 0.045}s`;
+    row.innerHTML = `
+      <div class="winner-left">
+        ${getRankBadgeHtml(w.place)}
+        <span class="winner-name">${w.name} (${w.heroName})</span>
+      </div>
+      <span class="kills-pill">⚔️ ${w.kills}</span>
+    `;
     list.appendChild(row);
   });
 
