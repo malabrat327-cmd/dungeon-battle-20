@@ -283,6 +283,9 @@
 </head>
 <body>
 
+<audio id="menuMusic" src="./audio/glavnay.mp3" loop preload="auto"></audio>
+<audio id="battleMusic" src="./audio/boy.mp3" loop preload="auto"></audio>
+
 <canvas id="game"></canvas>
 <canvas id="menuBg"></canvas>
 
@@ -378,10 +381,15 @@
 </div>
 
 <script>
-// === 0. СИНТЕЗАТОР МУЗЫКИ (МЕНЮ + БОЙ), SFX И ВИБРАЦИЯ ===
+// === 0. MP3 (./audio/glavnay.mp3 + ./audio/boy.mp3) + FALLBACK SYNTH + SFX ===
+const menuMusic = document.getElementById('menuMusic');
+const battleMusic = document.getElementById('battleMusic');
 const btnMusic = document.getElementById('btnMusic');
+let menuMp3Ok = false;
+let battleMp3Ok = false;
 let musicEnabled = true;
 let audioCtx = null;
+let noiseBuffer = null;
 let playing = false;
 let lastVibTime = 0;
 let bgmTimer = null;
@@ -391,14 +399,17 @@ const MENU_MELODY = [
   523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 659.25, 523.25,
   493.88, 587.33, 783.99, 587.33, 523.25, 659.25, 523.25, 392.00
 ];
-const BATTLE_MELODY = [
-  440.00, 523.25, 659.25, 523.25, 587.33, 698.46, 880.00, 698.46,
-  659.25, 587.33, 523.25, 659.25, 493.88, 587.33, 659.25, 440.00
-];
-const BATTLE_BASS = [
-  110.00, 0, 110.00, 0, 146.83, 0, 146.83, 0,
-  130.81, 0, 130.81, 0, 123.47, 0, 164.81, 0
-];
+
+function attachTrackEvents(el, setOk, label) {
+  el.addEventListener('canplaythrough', () => { setOk(true); });
+  el.addEventListener('loadeddata', () => { setOk(true); });
+  el.addEventListener('error', () => {
+    setOk(false);
+    btnMusic.textContent = `⚠️ ${label}`;
+  });
+}
+attachTrackEvents(menuMusic, v => { menuMp3Ok = v; }, 'glavnay.mp3');
+attachTrackEvents(battleMusic, v => { battleMp3Ok = v; }, 'boy.mp3');
 
 function vibrateHit(pattern) {
   if (!navigator.vibrate) return;
@@ -418,6 +429,18 @@ function ensureAudio() {
   }
 }
 
+function getNoiseBuffer() {
+  if (!audioCtx) return null;
+  if (!noiseBuffer) {
+    const len = audioCtx.sampleRate * 0.2;
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    noiseBuffer = buf;
+  }
+  return noiseBuffer;
+}
+
 function playBgmNote(freq, dur, vol, type = 'triangle') {
   if (!audioCtx || !freq) return;
   const now = audioCtx.currentTime;
@@ -428,10 +451,69 @@ function playBgmNote(freq, dur, vol, type = 'triangle') {
   gain.gain.setValueAtTime(0.0001, now);
   gain.gain.exponentialRampToValueAtTime(vol, now + 0.025);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(now);
-  osc.stop(now + dur + 0.02);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + dur + 0.02);
+}
+
+function playKick(vol = 0.11) {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(140, now);
+  osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+  gain.gain.setValueAtTime(vol, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + 0.14);
+}
+
+function playHat(vol = 0.02) {
+  const buf = getNoiseBuffer();
+  if (!audioCtx || !buf) return;
+  const now = audioCtx.currentTime;
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.setValueAtTime(6500, now);
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(vol, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+  src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+  src.start(now); src.stop(now + 0.05);
+}
+
+function playBattleSynthStep(step) {
+  if (step % 4 === 0) playKick(0.11);
+  if (step % 2 === 1) playHat(0.02);
+  const bassSeq = [110, 110, 146.83, 130.81, 98, 98, 130.81, 123.47];
+  const arpSeq  = [440, 523.25, 659.25, 783.99, 587.33, 698.46, 880, 659.25];
+  const now = audioCtx.currentTime;
+
+  const bOsc = audioCtx.createOscillator();
+  const bFilter = audioCtx.createBiquadFilter();
+  const bGain = audioCtx.createGain();
+  bOsc.type = 'sawtooth';
+  bOsc.frequency.setValueAtTime(bassSeq[step % bassSeq.length], now);
+  bFilter.type = 'lowpass';
+  bFilter.frequency.setValueAtTime(360, now);
+  bGain.gain.setValueAtTime(0.05, now);
+  bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+  bOsc.connect(bFilter); bFilter.connect(bGain); bGain.connect(audioCtx.destination);
+  bOsc.start(now); bOsc.stop(now + 0.23);
+
+  if (step % 2 === 0) {
+    const aOsc = audioCtx.createOscillator();
+    const aGain = audioCtx.createGain();
+    aOsc.type = 'triangle';
+    aOsc.frequency.setValueAtTime(arpSeq[(step / 2) % arpSeq.length], now);
+    aGain.gain.setValueAtTime(0.032, now);
+    aGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    aOsc.connect(aGain); aGain.connect(audioCtx.destination);
+    aOsc.start(now); aOsc.stop(now + 0.19);
+  }
 }
 
 function stopBgmLoop() {
@@ -441,38 +523,58 @@ function stopBgmLoop() {
   }
 }
 
-function startBgmLoop() {
+function startSynthFallback() {
   stopBgmLoop();
   if (!musicEnabled || !audioCtx) return;
-  const tempoMs = playing ? 210 : 390;
+  const tempoMs = playing ? 185 : 390;
   bgmTimer = setInterval(() => {
     if (!musicEnabled || !audioCtx || audioCtx.state !== 'running') return;
     if (playing) {
-      const lead = BATTLE_MELODY[bgmStep % BATTLE_MELODY.length];
-      const bass = BATTLE_BASS[bgmStep % BATTLE_BASS.length];
-      playBgmNote(lead, 0.17, 0.032, 'square');
-      if (bass) playBgmNote(bass, 0.19, 0.045, 'triangle');
+      playBattleSynthStep(bgmStep);
     } else {
       const bell = MENU_MELODY[bgmStep % MENU_MELODY.length];
       playBgmNote(bell, 0.42, 0.036, 'sine');
-      if (bgmStep % 4 === 0) {
-        playBgmNote(bell * 0.5, 0.75, 0.028, 'triangle');
-      }
+      if (bgmStep % 4 === 0) playBgmNote(bell * 0.5, 0.75, 0.028, 'triangle');
     }
     bgmStep++;
   }, tempoMs);
 }
 
+async function startMp3Track(active, idle, vol) {
+  idle.pause();
+  active.volume = vol;
+  try {
+    if (active.readyState === 0) active.load();
+    await active.play();
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function startBgmLoop() {
+  stopBgmLoop();
+  if (!musicEnabled) return;
+
+  const activeTrack = playing ? battleMusic : menuMusic;
+  const idleTrack = playing ? menuMusic : battleMusic;
+  const vol = playing ? 0.42 : 0.45;
+
+  startMp3Track(activeTrack, idleTrack, vol).then(ok => {
+    if (!ok && audioCtx) startSynthFallback();
+  });
+}
+
 function syncMusic() {
   if (!musicEnabled) {
     stopBgmLoop();
+    menuMusic.pause();
+    battleMusic.pause();
     btnMusic.textContent = '🔇 Музыка';
     return;
   }
   btnMusic.textContent = playing ? '⚔️ Бой' : '🔊 Музыка';
-  if (audioCtx && audioCtx.state === 'running') {
-    startBgmLoop();
-  }
+  startBgmLoop();
 }
 
 btnMusic.onclick = () => {
@@ -489,7 +591,9 @@ document.addEventListener('pointerdown', () => {
   ensureAudio();
   if (audioCtx) {
     audioCtx.resume().then(() => {
-      if (musicEnabled && !bgmTimer) startBgmLoop();
+      if (musicEnabled && !(playing ? battleMp3Ok : menuMp3Ok) && !bgmTimer) {
+        startBgmLoop();
+      }
     }).catch(() => {});
   }
   syncMusic();
