@@ -808,6 +808,15 @@ function drawCharacter(c, e, sx, sy, scale = 1, showHp = true) {
     c.fillStyle = '#1a0940'; c.fillRect(-bw/2 - 1.5, -45 + bob, bw + 3, 7.5);
     c.fillStyle = e === player ? '#34e08a' : '#ff4d6d';
     c.fillRect(-bw/2, -43.5 + bob, bw * Math.max(0, e.hp / e.maxHp), 4.5);
+    if (e.isBot && e.botLvl) {
+      c.font = '900 10px Trebuchet MS, sans-serif';
+      c.textAlign = 'center';
+      c.strokeStyle = '#140838';
+      c.lineWidth = 2.5;
+      c.strokeText(`Ур.${e.botLvl}`, 0, -49 + bob);
+      c.fillStyle = '#ffe35c';
+      c.fillText(`Ур.${e.botLvl}`, 0, -49 + bob);
+    }
   }
   c.restore();
 }
@@ -978,7 +987,7 @@ document.getElementById('btnConfirmSelect').onclick = () => { playButtonSound();
 document.getElementById('btnVictoryHome').onclick = () => { playButtonSound(); showScreen('homeScreen'); };
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { playButtonSound(); showScreen('homeScreen'); });
 
-// === 5. ИГРОВОЙ ДВИЖОК + ЗАМЕДЛЕННЫЙ ПОСЛЕДНИЙ ВЫСТРЕЛ ===
+// === 5. ИГРОВОЙ ДВИЖОК + ЗАМЕДЛЕННЫЙ ПОСЛЕДНИЙ ВЫСТРЕЛ + БАЛАНС БОТОВ (<= +20%) ===
 const WORLD = 2600, TOTAL_FIGHTERS = 50;
 let matchFinished = false, slowMoTriggered = false, slowMoTimer = 0, victoryDelayTimer = 0, pendingPlayerWon = false;
 let entities = [], projectiles = [], texts = [], obstacles = [], pickups = [], fxRings = [], arenaSnow = [];
@@ -1023,9 +1032,23 @@ function startGame() {
   player = { id: 'player', name: 'Игрок', isBot: false, heroId: pStats.id, x: WORLD / 2, y: WORLD / 2, r: 17, kills: 0, ...pStats, hp: pStats.maxHp, mp: 800, maxMp: 800, slow: 0, atkCd: 0, alive: true, aimAngle: 0, walkPhase: 0, moving: false, atkAnim: 0, hitFlash: 0 };
   entities.push(player);
 
+  const maxBotLvl = Math.max(1, Math.round(pStats.lvl * 1.2));
   for (let i = 0; i < TOTAL_FIGHTERS - 1; i++) {
     const def = HERO_DEFS[i % HERO_DEFS.length];
-    entities.push({ id: 'bot_' + i, name: `${BOT_NAMES[i % BOT_NAMES.length]} #${i + 1}`, isBot: true, heroId: def.id, kills: 0, x: 150 + Math.random() * (WORLD - 300), y: 150 + Math.random() * (WORLD - 300), r: 16, snowColor: def.snowColor, maxHp: def.baseHp * 0.78, hp: def.baseHp * 0.78, atk: def.baseAtk * 0.58, spd: def.baseSpd * 0.72, def: def.baseDef, range: def.range, slow: 0, atkCd: Math.random() * 1.4, alive: true, vx: 0, vy: 0, wanderT: 0, aimAngle: 0, walkPhase: 0, moving: false, atkAnim: 0, hitFlash: 0 });
+    // Разный уровень прокачки ботов, но максимум на 20% сильнее игрока
+    const tierMult = Math.min(1.2, 0.55 + Math.random() * 0.65);
+    const botLvl = Math.max(1, Math.min(maxBotLvl, Math.round(pStats.lvl * tierMult)));
+    const botMaxHp = Math.round(pStats.maxHp * tierMult * 0.85);
+    const botAtk = Math.round(pStats.atk * tierMult * 0.78);
+    const botDef = Math.round(pStats.def * tierMult);
+    const botSpd = Math.min(540, Math.round(pStats.spd * Math.min(1.2, 0.75 + Math.random() * 0.45)));
+    entities.push({
+      id: 'bot_' + i, name: `${BOT_NAMES[i % BOT_NAMES.length]} #${i + 1}`, isBot: true, botLvl,
+      heroId: def.id, kills: 0, x: 150 + Math.random() * (WORLD - 300), y: 150 + Math.random() * (WORLD - 300),
+      r: 16, snowColor: def.snowColor, maxHp: botMaxHp, hp: botMaxHp, atk: botAtk, spd: botSpd, def: botDef,
+      range: def.range, slow: 0, atkCd: Math.random() * 1.4, alive: true, vx: 0, vy: 0, wanderT: 0,
+      aimAngle: 0, walkPhase: 0, moving: false, atkAnim: 0, hitFlash: 0
+    });
   }
   lastTime = performance.now(); requestAnimationFrame(loop);
 }
@@ -1043,10 +1066,7 @@ function throwSnowball(attacker, tx, ty, slow = false, dmgMult = 1) {
 
 function triggerFinalSlowMo(playerWon) {
   if (slowMoTriggered) return;
-  slowMoTriggered = true;
-  slowMoTimer = 1.05;
-  victoryDelayTimer = 0.85;
-  pendingPlayerWon = playerWon;
+  slowMoTriggered = true; slowMoTimer = 1.05; victoryDelayTimer = 0.85; pendingPlayerWon = playerWon;
   screenShake = Math.max(screenShake, 10);
   addText(player.x, player.y - 68, '❄️ SLOW-MO!', '#70e1ff');
 }
@@ -1064,8 +1084,7 @@ function dealDamage(attacker, target, raw) {
     if (attacker === player) { const reward = 45; runGold += reward; save.gold += reward; saveGame(); vibrateHit([30, 25, 65]); addText(target.x, target.y - 42, `+${reward}💰`, '#34e08a'); }
     if (aliveBefore <= 2 && !matchFinished) {
       matchFinished = true;
-      const won = target !== player && player.alive;
-      triggerFinalSlowMo(won);
+      triggerFinalSlowMo(target !== player && player.alive);
     }
   }
 }
@@ -1139,13 +1158,9 @@ function update(dt, rawDt) {
 
   if (matchFinished && victoryDelayTimer > 0) {
     victoryDelayTimer -= rawDt;
-    if (victoryDelayTimer <= 0) {
-      openVictoryScreen(lastAlive || player, pendingPlayerWon);
-      return;
-    }
+    if (victoryDelayTimer <= 0) { openVictoryScreen(lastAlive || player, pendingPlayerWon); return; }
   } else if (alive <= 1 && !matchFinished) {
-    matchFinished = true;
-    triggerFinalSlowMo(player.alive && alive === 1);
+    matchFinished = true; triggerFinalSlowMo(player.alive && alive === 1);
   }
 
   for (let i = projectiles.length - 1; i >= 0; i--) {
